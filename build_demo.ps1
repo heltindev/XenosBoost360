@@ -10,6 +10,8 @@ function Check { if ($LASTEXITCODE -ne 0) { throw "Tool failed: $LASTEXITCODE" }
 Check
 & "$bin\fxc.exe" /nologo /Tps_3_0 /EPS /Fhbuild/demo_ps.h /Vndemo_ps src/demo.hlsl
 Check
+& "$bin\fxc.exe" /nologo /Tps_3_0 /EPS /Fhbuild/fxaa_texture.h /Vnfxaa_texture src/fxaa_texture.hlsl
+Check
 & "$bin\cl.exe" /nologo /c /O2 /MT /D_XBOX /D_XBOX_VER=200 "/I$inc" /Fobuild/demo.obj src/demo.cpp
 Check
 & "$bin\link.exe" /nologo /MACHINE:PPCBE /SUBSYSTEM:XBOX /OUT:Release/XenosAA.xex "/LIBPATH:$lib" build/demo.obj d3d9.lib xapilib.lib xboxkrnl.lib libcMT.lib

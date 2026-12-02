@@ -25,3 +25,7 @@ See LICENSE. Third-party dependencies retain their own licenses.
 ## Standalone demo
 
 See [build and console test instructions](docs/DEMO.md). The demo renders a synthetic scene and a directional FXAA-style filter, not official FXAA 3.11. It does not alter other games.
+
+## Resident diagnostics experiment
+
+A separate system DLL candidate now compiles at `Release/Resident/XenosAA.xex`. It is not retail-converted or validated on hardware, and it does not modify game graphics. See [resident status](docs/RESIDENT.md). The standalone demo now compiles a resolved-frame texture filter and a native settings dialog; this is not Guide integration.

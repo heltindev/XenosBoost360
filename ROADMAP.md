@@ -22,3 +22,11 @@
 - [x] Compile optional experimental native notification call in demo; hardware delivery unverified.
 - [ ] Validate demo on real console, including optional native notification ABI.
 - [ ] Validate submitted-frame count, memory query and local log storage on real console.
+
+- [x] Compile a distinct system DLL candidate with a gated title diagnostics worker (XDK 21256; encrypted SDK output only).
+- [x] Compile a texture-sampling directional AA filter and two-pass standalone Direct3D resolve path.
+- [x] Compile native XShowMessageBoxUI settings dialog in demo (Y button; not Guide integration).
+- [x] Compile resident execution ID, video output mode and memory telemetry queries; hardware unverified.
+- [ ] Verify resident image format conversion and base address compatibility, worker lifecycle and safe loading on hardware.
+- [ ] Validate actual resolve, native dialog and notification delivery on console.
+- [ ] Integrate game framebuffer and GPU timing; add Guide menu and verified title names and temperatures.

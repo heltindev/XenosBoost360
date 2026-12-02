@@ -39,3 +39,7 @@ References:
 
 Desktop test (Visual Studio 2010 developer command prompt):
 `cl /EHsc tests/diagnostics_test.cpp && diagnostics_test.exe`
+
+## Resident candidate
+
+`src/resident.cpp` now calls the title and execution ID exports from an experimental system worker, gated by a marker file and kernel 17559. It records output resolution, available physical memory and raw execution ID versions in a separate rotating Titles.log. It has no render adapter, so it records AA disabled and no actual FPS or GPU timing. See [resident status](RESIDENT.md). No real hardware operation has been verified.
