@@ -7,6 +7,8 @@
 #include "configuration.h"
 #include "quality.h"
 #include "plugin_policy.h"
+#include "telemetry.h"
+#include "diagnostic_report.h"
 
 struct ObjectString { USHORT length,maximum; PCHAR buffer; };
 extern "C" {
@@ -19,15 +21,27 @@ LONG KeWaitForSingleObject(PVOID object,DWORD reason,DWORD mode,BOOLEAN alertabl
 VOID ObDereferenceObject(PVOID object);
 UCHAR KeGetCurrentProcessType(VOID);
 LONG ObCreateSymbolicLink(ObjectString* link,ObjectString* device);
+LONG KeDelayExecutionThread(CHAR mode,BOOL alertable,PLARGE_INTEGER interval);
 }
 // ExCreateThread flags are kernel flags, not Win32 CREATE_SUSPENDED (0x4).
 static const DWORD ThreadSuspended=0x1,ThreadSystem=0x2,ThreadObject=0x80,ThreadTitle=0x100;
 struct KernelVersion { WORD major,minor,build,qfe; };
 struct ExecutionId { DWORD media,version,base,title; BYTE tail[8]; };
+struct TitleInfo {
+    wchar_t displayName[128];char name[384];xenosboost360::Temperatures temperatures;
+    DWORD nameResult,width,height,availableRam,media,version,baseVersion;
+    bool named,execution;
+    TitleInfo():nameResult(ERROR_NOT_SUPPORTED),width(0),height(0),availableRam(0),
+                media(0),version(0),baseVersion(0),named(false),execution(false) {
+        wcscpy(displayName,L"Unknown");strcpy(name,"unknown");
+    }
+};
 typedef DWORD (*TitleFn)();
 typedef DWORD (*ExecutionFn)(ExecutionId**);
 typedef DWORD (*LoaderFn)();
 typedef BOOL (*BoolFn)();
+typedef DWORD (*TitleNameFn)(DWORD,LPWSTR,PDWORD);
+typedef VOID (*SmcFn)(PVOID,PVOID);
 typedef VOID (WINAPI *NotifyFn)(DWORD,DWORD,ULONGLONG,const wchar_t*,void*);
 static volatile LONG stopRequested=0;
 static TitleFn currentTitle=0;static LoaderFn loaderState=0;
@@ -39,6 +53,13 @@ static const char* logPath="XB360Hdd:\\XenosBoost360\\XenosBoost360.log";
 static const char* oldPath="XB360Hdd:\\XenosBoost360\\XenosBoost360.previous.log";
 static const char* metaPath="XB360Hdd:\\XenosBoost360\\Titles.log";
 static const char* metaOld="XB360Hdd:\\XenosBoost360\\Titles.previous.log";
+static const char* reportPath="XB360Hdd:\\XenosBoost360\\Report.txt";
+static const char* runningPath="XB360Hdd:\\XenosBoost360\\Resident.running";
+static DWORD swapEntry=0,swapWords[4]={0};static bool swapReadable=false,swapMatches=false;
+static void delay(DWORD ms) {
+    LARGE_INTEGER interval;interval.QuadPart=-static_cast<LONGLONG>(ms)*10000;
+    KeDelayExecutionThread(0,FALSE,&interval);
+}
 static PVOID resolve(const char* name,DWORD ordinal) {
     HANDLE module=0;PVOID p=0;
     if(XexGetModuleHandle(name,&module)!=0 || !module)return 0;
@@ -47,6 +68,16 @@ static PVOID resolve(const char* name,DWORD ordinal) {
 static bool supportedKernel() {
     const KernelVersion* k=(const KernelVersion*)resolve("xboxkrnl.exe",344);
     return k && k->major==2 && k->minor==0 && k->build==17559 && k->qfe==0;
+}
+static void inspectPresentationEntry() {
+    swapEntry=(DWORD)resolve("xboxkrnl.exe",603);
+    if(!swapEntry)return;
+    __try {
+        const volatile DWORD* entry=(const volatile DWORD*)swapEntry;
+        for(unsigned i=0;i<4;++i)swapWords[i]=entry[i];
+        swapReadable=true;
+    } __except(EXCEPTION_EXECUTE_HANDLER){swapReadable=false;}
+    swapMatches=swapReadable && xenosboost360::knownVdSwap17559(swapEntry,swapWords,4);
 }
 static bool exists(const char* path) { FILE* f=fopen(path,"rb");if(!f)return false;fclose(f);return true; }
 static bool directory(const char* path) {
@@ -61,7 +92,7 @@ static bool mountStorage() {
     if(ObCreateSymbolicLink(&link,&device)<0)return false;
     for(int i=0;i<50 && !stopRequested;++i) {
         if(directory(folder) && directory(titlesPath))return true;
-        Sleep(100);
+        delay(100);
     }
     return false;
 }
@@ -81,16 +112,80 @@ static void note(const char* text,DWORD code=0) {
     if(!f)return;
     fprintf(f,"tick_ms=%lu event=%s code=%08lX\n",GetTickCount(),text,code);fflush(f);fclose(f);
 }
-static void metadata(DWORD id,const ExecutionId* e,const xenosboost360::Settings& cfg,xenosboost360::ConfigResult config) {
-    FILE* f=rotating(metaPath,metaOld);if(!f)return;
+static void metadata(DWORD id,const ExecutionId* e,const xenosboost360::Settings& cfg,xenosboost360::ConfigResult config,TitleInfo& info) {
     MEMORYSTATUS mem={0};mem.dwLength=sizeof(mem);GlobalMemoryStatus(&mem);
     XVIDEO_MODE video={0};XGetVideoMode(&video);
-    fprintf(f,"tick_ms=%lu title_id=%08lX metadata=%s media_id=%08lX version=%08lX base_version=%08lX output_width=%lu output_height=%lu available_physical_bytes=%lu internal_resolution=unknown gpu_us=unknown cpu_temp=unknown gpu_temp=unknown name=unknown requested_aa=%d quality=%s config_result=%d renderer=unavailable requested_profile=%s performance_state=%s game_fps=unknown\n",
+    info.width=video.dwDisplayWidth;info.height=video.dwDisplayHeight;info.availableRam=(DWORD)mem.dwAvailPhys;
+    info.execution=e!=0;info.media=e?e->media:0;info.version=e?e->version:0;info.baseVersion=e?e->base:0;
+    FILE* f=rotating(metaPath,metaOld);if(!f)return;
+    fprintf(f,"tick_ms=%lu title_id=%08lX metadata=%s media_id=%08lX version=%08lX base_version=%08lX output_width=%lu output_height=%lu available_physical_bytes=%lu internal_resolution=unknown gpu_us=unknown name=\"%s\" name_source=%s name_result=%08lX requested_aa=%d quality=%s config_result=%d renderer=unavailable requested_profile=%s performance_state=%s game_fps=unknown",
         GetTickCount(),id,e?"available":"unavailable",e?e->media:0,e?e->version:0,e?e->base:0,
         video.dwDisplayWidth,video.dwDisplayHeight,(unsigned long)mem.dwAvailPhys,
+        info.name,info.named?"xam_title_cache":"unavailable",info.nameResult,
         cfg.enabled,xenosboost360::qualityName(cfg.quality),static_cast<int>(config),
         xenosboost360::gameProfileName(cfg.profile),xenosboost360::gameProfileStatus(cfg.profile));
+    const char* labels[]={"cpu_c","gpu_c","edram_c","chassis_c"};
+    for(unsigned i=0;i<4;++i) {
+        if(info.temperatures.validMask&(1U<<i))fprintf(f," %s=%u.%02u",labels[i],info.temperatures.centiC[i]/100,info.temperatures.centiC[i]%100);
+        else fprintf(f," %s=unknown",labels[i]);
+    }
+    fprintf(f," temperature_source=%s vdswap_readable=%d vdswap_signature_match=%d presentation_hook=not_installed\n",info.temperatures.validMask?"smc_07_unverified_on_hardware":"unavailable",swapReadable,swapMatches);
     fflush(f);fclose(f);
+}
+static void readName(TitleNameFn fn,DWORD id,TitleInfo& info) {
+    info.named=false;strcpy(info.name,"unknown");wcscpy(info.displayName,L"Unknown");
+    if(!fn || !id){info.nameResult=ERROR_NOT_SUPPORTED;return;}
+    wchar_t buffer[128]={0};DWORD count=128,rc=ERROR_GEN_FAILURE;
+    __try { rc=fn(id,buffer,&count); }
+    __except(EXCEPTION_EXECUTE_HANDLER){rc=ERROR_GEN_FAILURE;}
+    info.nameResult=rc;
+    if(rc==ERROR_SUCCESS && count<=128 &&
+       xenosboost360::titleNameUtf8((const unsigned short*)buffer,128,info.name,sizeof(info.name))) {
+        wcscpy(info.displayName,buffer);info.named=true;
+    } else strcpy(info.name,"unknown");
+}
+static xenosboost360::Temperatures readTemperatures(SmcFn fn) {
+    __declspec(align(16)) BYTE request[16]={0},reply[16]={0};request[0]=0x07;
+    if(!fn)return xenosboost360::Temperatures();
+    __try { fn(request,reply); }
+    __except(EXCEPTION_EXECUTE_HANDLER){return xenosboost360::Temperatures();}
+    return xenosboost360::decodeTemperatures(reply,sizeof(reply));
+}
+struct FaultRecord { DWORD code,address,title,context; };
+static FaultRecord fault;static volatile LONG faultReady=0;
+static volatile DWORD observedTitle=0;
+static LONG captureFault(EXCEPTION_POINTERS* exception,DWORD context) {
+    if(exception && exception->ExceptionRecord && InterlockedCompareExchange(&faultReady,-1,0)==0) {
+        fault.code=exception->ExceptionRecord->ExceptionCode;
+        fault.address=(DWORD)exception->ExceptionRecord->ExceptionAddress;
+        fault.title=observedTitle;fault.context=context;InterlockedExchange(&faultReady,1);
+    }
+    return EXCEPTION_EXECUTE_HANDLER;
+}
+static void flushFault() {
+    if(InterlockedCompareExchange(&faultReady,1,1)!=1)return;
+    FaultRecord copy=fault;InterlockedExchange(&faultReady,0);
+    FILE* f=rotating("XB360Hdd:\\XenosBoost360\\Fault.log","XB360Hdd:\\XenosBoost360\\Fault.previous.log");
+    if(!f)return;
+    fprintf(f,"tick_ms=%lu exception=%08lX address=%08lX title_id=%08lX context=%s dump=unavailable\n",
+        GetTickCount(),copy.code,copy.address,copy.title,copy.context==1?"resident_worker":"native_ui");
+    fflush(f);fclose(f);
+}
+static bool exportReport(DWORD title,const TitleInfo& info,const xenosboost360::Settings& cfg) {
+    char summary[2048],titlePath[260];
+    sprintf(summary,"tick_ms=%lu kernel=2.0.17559.0 hardware_validation=pending\ntitle_id=%08lX name=\"%s\" name_source=%s\nmedia_id=%08lX version=%08lX base_version=%08lX\noutput=%lux%lu available_ram_bytes=%lu\nrequested_aa=%d requested_profile=%s performance_state=%s\ngame_renderer=unavailable game_fps=unknown internal_resolution=unknown gpu_us=unknown\nCPU_centi_c=%u GPU_centi_c=%u eDRAM_centi_c=%u chassis_centi_c=%u temperature_valid_mask=%u\nvdswap_entry=%08lX readable=%d known_signature=%d hook=not_installed words=%08lX,%08lX,%08lX,%08lX\nZero temperature values are unavailable unless their validity bit is set.\nThis is a bounded log snapshot, not a crash dump or proof of visible UI delivery.\n",
+        GetTickCount(),title,info.name,info.named?"xam_title_cache":"unavailable",info.media,info.version,info.baseVersion,
+        info.width,info.height,info.availableRam,cfg.enabled,xenosboost360::gameProfileName(cfg.profile),
+        xenosboost360::gameProfileStatus(cfg.profile),info.temperatures.centiC[0],info.temperatures.centiC[1],
+        info.temperatures.centiC[2],info.temperatures.centiC[3],info.temperatures.validMask,
+        swapEntry,swapReadable,swapMatches,swapWords[0],swapWords[1],swapWords[2],swapWords[3]);
+    if(!xenosboost360::titleConfigurationPath(titlesPath,title,titlePath))return false;
+    xenosboost360::ReportSource sources[]={
+        {"Plugin.log","XB360Hdd:\\XenosBoost360\\Plugin.log"},{"Plugin.previous.log","XB360Hdd:\\XenosBoost360\\Plugin.previous.log"},
+        {"Session log",logPath},{"Previous session log",oldPath},{"Title metadata",metaPath},{"Previous title metadata",metaOld},
+        {"Fault.log","XB360Hdd:\\XenosBoost360\\Fault.log"},{"Fault.previous.log","XB360Hdd:\\XenosBoost360\\Fault.previous.log"},
+        {"Global settings",settingsPath},{"Current title settings",titlePath}};
+    return xenosboost360::exportDiagnosticReport(reportPath,summary,sources,sizeof(sources)/sizeof(sources[0]));
 }
 static bool readExecution(ExecutionFn fn,DWORD id,ExecutionId& result) {
     if(!fn || !id)return false;
@@ -100,16 +195,20 @@ static bool readExecution(ExecutionFn fn,DWORD id,ExecutionId& result) {
     } __except(EXCEPTION_EXECUTE_HANDLER){return false;}
 }
 enum UiKind { ToastJob,MenuJob };
-enum UiPage { OverviewPage,GraphicsPage,PerformancePage,PerformanceInfoPage };
-enum MenuAction { NoAction,ToggleRequest,NextQuality,NextProfile,OpenOverview,OpenGraphics,OpenPerformance,OpenPerformanceInfo };
+enum UiPage { OverviewPage,GraphicsPage,PerformancePage,PerformanceInfoPage,MorePage,ScopePage,DiagnosticsPage };
+enum MenuAction { NoAction,ToggleRequest,NextQuality,NextProfile,ToggleNotifications,
+    ToggleScope,ResetTitle,ExportReport,OpenOverview,OpenGraphics,OpenPerformance,
+    OpenPerformanceInfo,OpenMore,OpenScope,OpenDiagnostics };
 struct UiJob {
     UiKind kind;DWORD title; xenosboost360::Settings cfg;
     xenosboost360::PluginToast toast;DWORD result;MenuAction action;UiPage page;
+    TitleInfo info;bool global,hasOverride;int reportState;
 };
 static UiJob job;static PVOID uiThread=0;
-static DWORD WINAPI titleUi(LPVOID) {
+static volatile DWORD activeEpoch=0;static DWORD jobEpoch=0;
+static DWORD nativeUiBody() {
     // This thread belongs to the title; no fixed-address notification permission patches.
-    if(KeGetCurrentProcessType()!=1 || loaderState()!=5 || currentTitle()!=job.title)return 0;
+    if(KeGetCurrentProcessType()!=1 || loaderState()!=5 || currentTitle()!=job.title || activeEpoch!=jobEpoch)return 0;
     if(job.kind==ToastJob) {
         if(queueNotify) {
             queueNotify(0,XUSER_INDEX_ANY,XNOTIFY_SYSTEM,xenosboost360::pluginToastText(job.toast),0);
@@ -117,29 +216,53 @@ static DWORD WINAPI titleUi(LPVOID) {
         }
         return 0;
     }
-    wchar_t message[768];LPCWSTR buttons[3];MenuAction actions[3];
+    wchar_t message[1024];LPCWSTR buttons[3];MenuAction actions[3];
     DWORD buttonCount=3,defaultButton=2;
+    const wchar_t* scope=job.global?L"GLOBAL DEFAULTS":L"THIS TITLE";
     if(job.page==GraphicsPage) {
-        swprintf(message,L"Title ID: %08lX\nAA request: %s | Filter quality: %s\nActual game AA: UNAVAILABLE (no render adapter).\nChanges save to this title's profile.",
-            job.title,job.cfg.enabled?L"On":L"Off",job.cfg.quality==xenosboost360::Low?L"Low":job.cfg.quality==xenosboost360::High?L"High":L"Medium");
+        swprintf(message,L"Editing: %s\nTitle: %s (%08lX)\nAA request: %s | Filter quality: %s\nActual game AA: UNAVAILABLE (no render adapter).\nChanges save to the selected scope.",
+            scope,job.info.displayName,job.title,job.cfg.enabled?L"On":L"Off",job.cfg.quality==xenosboost360::Low?L"Low":job.cfg.quality==xenosboost360::High?L"High":L"Medium");
         buttons[0]=job.cfg.enabled?L"Request AA Off":L"Request AA On";actions[0]=ToggleRequest;
         buttons[1]=L"Next AA quality";actions[1]=NextQuality;
         buttons[2]=L"Back";actions[2]=OpenOverview;
     } else if(job.page==PerformancePage) {
-        swprintf(message,L"Title ID: %08lX\nRequested profile: %s\nOriginal: keep the game's behavior.\nPerformance: prioritize real FPS (planned).\nQuality: prioritize image quality (planned).\nGame FPS patches: UNAVAILABLE. Only the preference is saved.\nNo FPS gain has been measured; game FPS is unknown.",
-            job.title,xenosboost360::gameProfileLabel(job.cfg.profile));
+        swprintf(message,L"Editing: %s\nTitle ID: %08lX\nRequested profile: %s\nOriginal: keep the game's behavior.\nPerformance: prioritize real FPS (planned).\nQuality: prioritize image quality (planned).\nGame FPS patches: UNAVAILABLE. Only the preference is saved.\nNo FPS gain has been measured; game FPS is unknown.",
+            scope,job.title,xenosboost360::gameProfileLabel(job.cfg.profile));
         buttons[0]=L"Next profile";actions[0]=NextProfile;
         buttons[1]=L"Planned FPS options";actions[1]=OpenPerformanceInfo;
         buttons[2]=L"Back";actions[2]=OpenOverview;
     } else if(job.page==PerformanceInfoPage) {
         swprintf(message,L"Planned per-game options (none applied):\n- Verified FPS-cap / frame-pacing patches.\n- Lower internal resolution (720p / 540p / 480p).\n- Reduce shadows, native AA and motion blur.\n- Measure real FPS, frame times and stability.\nEach option needs exact game-build compatibility.\nOverclock: separate hardware research only.\nThis plugin cannot run on a stock/locked console.");
         buttons[0]=L"Back";actions[0]=OpenPerformance;buttonCount=1;defaultButton=0;
+    } else if(job.page==MorePage) {
+        swprintf(message,L"Editing: %s\nTitle: %s (%08lX)\nChoose global defaults or this title's complete profile.\nDiagnostics can export a combined report to the internal HDD.\nAll native UI and sensor behavior still needs console validation.",scope,job.info.displayName,job.title);
+        buttons[0]=L"Settings scope";actions[0]=OpenScope;
+        buttons[1]=L"Diagnostics / report";actions[1]=OpenDiagnostics;
+        buttons[2]=L"Close";actions[2]=NoAction;
+    } else if(job.page==ScopePage) {
+        swprintf(message,L"Editing: %s\nTitle ID: %08lX\nSaved title override: %s\nGlobal defaults apply when a title has no valid override.\nTitle profiles contain all options, not just changed fields.\nReset removes this title's settings and backup copies, then uses global defaults.",
+            scope,job.title,job.hasOverride?L"Yes":L"No");
+        buttons[0]=job.global?L"Edit this title":L"Edit global defaults";actions[0]=ToggleScope;
+        buttons[1]=L"Reset this title";actions[1]=ResetTitle;
+        buttons[2]=L"Back";actions[2]=OpenOverview;
+    } else if(job.page==DiagnosticsPage) {
+        wchar_t cpu[32],gpu[32];
+        if(job.info.temperatures.validMask&1)swprintf(cpu,L"%u.%02u C",job.info.temperatures.centiC[0]/100,job.info.temperatures.centiC[0]%100);
+        else wcscpy(cpu,L"Unavailable");
+        if(job.info.temperatures.validMask&2)swprintf(gpu,L"%u.%02u C",job.info.temperatures.centiC[1]/100,job.info.temperatures.centiC[1]%100);
+        else wcscpy(gpu,L"Unavailable");
+        swprintf(message,L"Title: %s (%08lX)\nOutput: %lux%lu | Free RAM: %lu MiB\nCPU: %s | GPU: %s (SMC readings unverified on hardware)\nGame FPS / internal resolution / GPU time: unknown.\nEditing notifications: %s\nReport: %s\nExport destination: Hdd:/XenosBoost360/Report.txt\nA report is a log snapshot, not a crash dump.",
+            job.info.displayName,job.title,job.info.width,job.info.height,job.info.availableRam/(1024UL*1024UL),cpu,gpu,scope,
+            job.reportState==1?L"Saved":job.reportState==2?L"Export failed":L"Not exported in this session");
+        buttons[0]=L"Export report";actions[0]=ExportReport;
+        buttons[1]=job.cfg.notifications?L"Notifications Off":L"Notifications On";actions[1]=ToggleNotifications;
+        buttons[2]=L"Back";actions[2]=OpenMore;
     } else {
-        swprintf(message,L"Xbox 360 graphics and performance\nTitle ID: %08lX\nRequested profile: %s | AA request: %s\nGame AA and FPS patches: UNAVAILABLE.\nChoose a page to save preferences or view planned options.\nNative Guide-triggered dialog; embedded Guide entry pending.",
-            job.title,xenosboost360::gameProfileLabel(job.cfg.profile),job.cfg.enabled?L"On":L"Off");
+        swprintf(message,L"Xbox 360 graphics and performance\nTitle: %s (%08lX)\nEditing: %s\nRequested profile: %s | AA request: %s\nGame AA and FPS patches: UNAVAILABLE.\nNative Guide-triggered dialog; embedded Guide entry pending.",
+            job.info.displayName,job.title,scope,xenosboost360::gameProfileLabel(job.cfg.profile),job.cfg.enabled?L"On":L"Off");
         buttons[0]=L"Graphics / AA";actions[0]=OpenGraphics;
         buttons[1]=L"Performance / FPS";actions[1]=OpenPerformance;
-        buttons[2]=L"Close";actions[2]=NoAction;
+        buttons[2]=L"More / close";actions[2]=OpenMore;
     }
     MESSAGEBOX_RESULT result={0};XOVERLAPPED overlapped={0};
     DWORD rc=XShowMessageBoxUI(XUSER_INDEX_ANY,L"XenosBoost360",message,buttonCount,buttons,defaultButton,XMB_NOICON,&result,&overlapped);
@@ -147,15 +270,22 @@ static DWORD WINAPI titleUi(LPVOID) {
         DWORD transferred=0;rc=XGetOverlappedResult(&overlapped,&transferred,TRUE);
     }
     job.result=rc;
-    if(rc==ERROR_SUCCESS && currentTitle()==job.title) {
+    if(rc==ERROR_SUCCESS && currentTitle()==job.title && activeEpoch==jobEpoch) {
         if(result.dwButtonPressed<buttonCount)job.action=actions[result.dwButtonPressed];
     }
     return 0;
 }
-static bool dispatch(UiKind kind,DWORD title,const xenosboost360::Settings& cfg,xenosboost360::PluginToast toast,UiPage page=OverviewPage) {
+static DWORD WINAPI titleUi(LPVOID) {
+    __try { return nativeUiBody(); }
+    __except(captureFault(GetExceptionInformation(),2)) { job.result=ERROR_GEN_FAILURE;return 0; }
+}
+static bool dispatch(UiKind kind,DWORD title,const xenosboost360::Settings& cfg,xenosboost360::PluginToast toast,UiPage page=OverviewPage,
+                     bool global=false,const TitleInfo* info=0,bool hasOverride=false,int reportState=0) {
     if(uiThread || !loaderState || loaderState()!=5 || !title)return false;
     job.kind=kind;job.title=title;job.cfg=cfg;job.toast=toast;job.page=page;
     job.result=ERROR_CANCELLED;job.action=NoAction;
+    job.global=global;job.info=info?*info:TitleInfo();job.hasOverride=hasOverride;job.reportState=reportState;
+    jobEpoch=activeEpoch;
     // Explicit title execution + referenced kernel object: valid across process handle-table changes.
     DWORD rc=ExCreateThread((PHANDLE)&uiThread,0x10000,0,(PVOID)XapiThreadStartup,titleUi,0,ThreadTitle|ThreadObject);
     if(rc!=0 || !uiThread){uiThread=0;note("ui_thread_create_failed",rc);return false;}
@@ -168,68 +298,100 @@ static bool jobFinished() {
 }
 static bool different(const xenosboost360::Settings& a,const xenosboost360::Settings& b) {
     return a.enabled!=b.enabled || a.quality!=b.quality || a.notifications!=b.notifications ||
-        a.openOnGuide!=b.openOnGuide || a.startupNotification!=b.startupNotification || a.profile!=b.profile;
+        a.openOnGuide!=b.openOnGuide || a.startupNotification!=b.startupNotification || a.profile!=b.profile || a.readTemperatures!=b.readTemperatures;
 }
-static DWORD WINAPI worker(LPVOID) {
+static DWORD workerBody() {
     using namespace xenosboost360;
-    Sleep(1500);
+    delay(1500);
     if(stopRequested || !supportedKernel() || !mountStorage())return 0;
     note("plugin_auto_start");
     if(exists("XB360Hdd:\\XenosBoost360\\XenosBoost360.disable")){note("disabled_by_marker");return 0;}
+    if(exists(runningPath))note("previous_session_interrupted_or_rebooted");
+    FILE* runningMarker=fopen(runningPath,"wb");
+    if(runningMarker){fputs("resident_session\n",runningMarker);fclose(runningMarker);}
+    else note("session_marker_write_failed");
     currentTitle=(TitleFn)resolve("xam.xex",463);
     loaderState=(LoaderFn)resolve("xam.xex",1191);
     uiActive=(BoolFn)resolve("xam.xex",748);
     guideInvoked=(BoolFn)resolve("xam.xex",746);
     queueNotify=(NotifyFn)resolve("xam.xex",656);
     ExecutionFn exec=(ExecutionFn)resolve("xam.xex",640);
+    TitleNameFn cachedName=(TitleNameFn)resolve("xam.xex",694);
+    SmcFn smc=(SmcFn)resolve("xboxkrnl.exe",41);
     if(!currentTitle || !loaderState){note("required_export_missing");return 0;}
     if(!uiActive || !guideInvoked)note("guide_detection_unavailable");
     if(!queueNotify)note("native_notifications_unavailable");
+    if(!cachedName)note("title_name_cache_unavailable");
+    if(!smc)note("temperature_export_unavailable");
+    inspectPresentationEntry();
+    note(swapMatches?"vdswap_reference_signature_matches_no_hook":"vdswap_reference_signature_unavailable_or_mismatched",swapEntry);
     Settings cfg;ConfigResult initial=loadConfiguration(settingsPath,cfg);
     if(initial==ConfigMissing && !saveConfiguration(settingsPath,cfg))note("default_settings_save_failed");
     Diagnostics log(logPath,oldPath);bool logging=log.boot(GetTickCount());
     DWORD lastId=0,lastMeta=0,stableSince=GetTickCount(),menuAt=0;
-    bool first=true,wasRunning=false,refresh=true,menuPending=false,startupDue=true;
+    bool first=true,refresh=true,menuPending=false,startupDue=true;
     State state;Settings previous;GuideGate gate;
     PluginToast toastDue=NoPluginToast;
     UiPage menuPage=OverviewPage;
+    bool editGlobal=false;int reportState=0;
+    TitleInfo info;Temperatures temperatures;DWORD temperatureAt=0;bool haveTemperatureTick=false;
+    TitleSession session;
     while(!InterlockedCompareExchange(&stopRequested,0,0)) {
         if(exists("XB360Hdd:\\XenosBoost360\\XenosBoost360.disable"))break;
         DWORD now=GetTickCount(),id=currentTitle();bool running=loaderState()==5 && id!=0;
+        observedTitle=id;flushFault();
+        if(session.observe(id,running)) {
+            activeEpoch=session.epoch();stableSince=now;menuPending=false;menuPage=OverviewPage;
+            editGlobal=false;reportState=0;gate.reset();refresh=true;
+            state=State();toastDue=NoPluginToast;
+        }
         if(jobFinished()) {
             ObDereferenceObject(uiThread);uiThread=0;
             if(job.result!=ERROR_SUCCESS)note("native_ui_cancelled_or_failed",job.result);
             else if(job.kind==ToastJob)note("native_toast_requested",job.toast);
-            else if(job.title==id && job.action!=NoAction && running) {
-                if(job.action==ToggleRequest || job.action==NextQuality || job.action==NextProfile) {
+            else if(session.accepts(job.title,jobEpoch) && job.action!=NoAction) {
+                if(job.action==ToggleRequest || job.action==NextQuality || job.action==NextProfile || job.action==ToggleNotifications) {
                     Settings changed=job.cfg;
                     if(job.action==ToggleRequest)changed.enabled=!changed.enabled;
                     else if(job.action==NextQuality)changed.quality=static_cast<Quality>((changed.quality+1)%3);
-                    else changed.profile=static_cast<GameProfile>((changed.profile+1)%3);
-                    char path[260];
-                    if(titleConfigurationPath(titlesPath,id,path) && saveConfiguration(path,changed)) {
-                        note("title_settings_saved",id);refresh=true;menuPending=true;menuAt=now;
-                    } else note("title_settings_save_failed",id);
+                    else if(job.action==NextProfile)changed.profile=static_cast<GameProfile>((changed.profile+1)%3);
+                    else changed.notifications=!changed.notifications;
+                    if(saveScopedConfiguration(settingsPath,titlesPath,id,job.global,changed)) {
+                        note(job.global?"global_settings_saved":"title_settings_saved",id);refresh=true;menuPending=true;menuAt=now;
+                    } else note(job.global?"global_settings_save_failed":"title_settings_save_failed",id);
+                } else if(job.action==ToggleScope) {
+                    editGlobal=!editGlobal;menuPending=true;menuAt=now;
+                } else if(job.action==ResetTitle) {
+                    if(resetTitleConfiguration(titlesPath,id)){note("title_profile_reset",id);refresh=true;}
+                    else note("title_profile_reset_failed",id);
+                    menuPending=true;menuAt=now;
+                } else if(job.action==ExportReport) {
+                    reportState=exportReport(id,info,cfg)?1:2;
+                    note(reportState==1?"diagnostic_report_exported":"diagnostic_report_export_failed",id);
+                    menuPending=true;menuAt=now;
                 } else {
                     menuPage=job.action==OpenGraphics?GraphicsPage:job.action==OpenPerformance?PerformancePage:
-                        job.action==OpenPerformanceInfo?PerformanceInfoPage:OverviewPage;
+                        job.action==OpenPerformanceInfo?PerformanceInfoPage:job.action==OpenMore?MorePage:
+                        job.action==OpenScope?ScopePage:job.action==OpenDiagnostics?DiagnosticsPage:OverviewPage;
                     menuPending=true;menuAt=now;
                 }
             }
         }
-        if(first || id!=lastId || (running && !wasRunning)) {
-            stableSince=now;menuPending=false;menuPage=OverviewPage;gate.reset();refresh=true;
-            state=State();toastDue=NoPluginToast;
-        }
-        wasRunning=running;
         if(first || refresh || id!=lastId || now-lastMeta>=5000) {
             Settings next;ConfigResult config=loadTitleConfiguration(settingsPath,titlesPath,id,next);
             ExecutionId e={0};bool ok=readExecution(exec,id,e);
-            if(currentTitle()!=id){Sleep(100);continue;}
+            if(currentTitle()!=id){delay(100);continue;}
             cfg=next;
             if(first || refresh || id!=lastId || different(cfg,previous))state.request(cfg);
             previous=cfg;
-            metadata(id,ok?&e:0,cfg,config);
+            readName(cachedName,id,info);
+            if(!cfg.readTemperatures){temperatures=Temperatures();haveTemperatureTick=false;}
+            else if(!haveTemperatureTick || now-temperatureAt>=10000) {
+                temperatures=readTemperatures(smc);temperatureAt=now;haveTemperatureTick=true;
+            }
+            info.temperatures=temperatures;
+            if(currentTitle()!=id){delay(100);continue;}
+            metadata(id,ok?&e:0,cfg,config,info);
             first=false;refresh=false;lastId=id;lastMeta=now;
         }
         // No game render adapter exists. Enabling a request must produce Unsupported.
@@ -237,15 +399,22 @@ static DWORD WINAPI worker(LPVOID) {
         if(changedToast!=NoPluginToast)toastDue=changedToast;
         if(logging && !log.observe(now,id,cfg.enabled,state.status())){logging=false;note("diagnostics_write_failed");}
         bool guideOpen=running && uiActive && guideInvoked && uiActive() && guideInvoked();
-        if(gate.observe(guideOpen,uiThread!=0,cfg.openOnGuide)) {
-            menuPending=true;menuPage=OverviewPage;menuAt=now;note("guide_open_detected",id);
+        if(gate.observe(guideOpen,uiThread!=0 || menuPending,cfg.openOnGuide)) {
+            menuPending=true;menuPage=OverviewPage;editGlobal=false;menuAt=now;note("guide_open_detected",id);
         }
-        if(!running){menuPending=false;Sleep(100);continue;}
+        if(!running){menuPending=false;delay(100);continue;}
         // Do not dispatch into a title while it is still initializing.
         if(!uiThread && now-stableSince>=1500) {
             if(menuPending && cfg.openOnGuide && now-menuAt>=350) {
                 menuPending=false;
-                if(!dispatch(MenuJob,id,cfg,NoPluginToast,menuPage))note("native_menu_dispatch_failed");
+                Settings editing,override;
+                loadScopedConfiguration(settingsPath,titlesPath,id,editGlobal,editing);
+                char titlePath[260];bool hasOverride=false;
+                if(titleConfigurationPath(titlesPath,id,titlePath)) {
+                    ConfigResult titleResult=loadConfiguration(titlePath,override);
+                    hasOverride=titleResult==ConfigLoaded || titleResult==ConfigRecovered;
+                }
+                if(!dispatch(MenuJob,id,editing,NoPluginToast,menuPage,editGlobal,&info,hasOverride,reportState))note("native_menu_dispatch_failed");
             } else if(startupDue) {
                 if(!cfg.startupNotification || !cfg.notifications)startupDue=false;
                 else if(dispatch(ToastJob,id,cfg,LoadedToast))startupDue=false;
@@ -254,12 +423,23 @@ static DWORD WINAPI worker(LPVOID) {
                 else if(dispatch(ToastJob,id,cfg,toastDue))toastDue=NoPluginToast;
             }
         }
-        Sleep(100);
+        delay(100);
     }
     if(logging)log.finish(GetTickCount());
     note("plugin_worker_stopped");
+    remove(runningPath);
     // Boot-resident lifetime only. Do not dynamically unload while a UI job runs.
     return 0;
+}
+static DWORD WINAPI worker(LPVOID) {
+    __try { return workerBody(); }
+    __except(captureFault(GetExceptionInformation(),1)) {
+        // Best-effort first-fault record. This does not catch GPU/kernel hangs
+        // or make an unsafe dynamically unloaded image recoverable.
+        __try { flushFault();note("resident_worker_exception"); }
+        __except(EXCEPTION_EXECUTE_HANDLER) {}
+        return ERROR_GEN_FAILURE;
+    }
 }
 BOOL APIENTRY DllMain(HANDLE,DWORD reason,LPVOID) {
     if(reason==DLL_PROCESS_ATTACH) {

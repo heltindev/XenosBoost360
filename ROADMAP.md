@@ -1,84 +1,88 @@
-# Plano de desenvolvimento
+# Roadmap
 
-A meta do XenosBoost360 é ter **um plugin instalado uma vez no DashLaunch**, capaz de oferecer melhorias de imagem e opções de desempenho em diferentes jogos.
+The detailed, counted source of truth is [CHECKLIST.md](CHECKLIST.md): 24/44 tasks implemented (54.5%) in their stated scope.
+Compiled does not mean console-validated or game-compatible.
 
-**Hoje ainda não há melhoria aplicada aos jogos.** A base foi compilada no computador; os testes no Xbox 360 real continuam pendentes.
+XenosBoost360 expands the original AA project to image quality and real game performance.
+The original 44-task count below stays separate from the expanded performance backlog.
 
-Na [lista da base original](CHECKLIST.md), 22 de 44 tarefas estão implementadas no código. Isso não significa que metade do produto final esteja pronta: as tarefas têm tamanhos diferentes, e as novas metas de imagem, FPS e compatibilidade são acompanhadas à parte.
+## Priority: one plugin across games
 
-## 1. Confirmar que a base funciona no console
+The user's goal is one DashLaunch installation for different games and engines, with global defaults and optional per-title overrides.
+Example games are validation targets, not a final whitelist. See [broad-compatibility architecture](docs/ARCHITECTURE.md#universal-installation-and-broad-game-compatibility).
 
-Já existem código de carregamento, menus, preferências, mensagens e registros. Precisamos verificar tudo no aparelho.
+- [ ] Validate resident operation across title transitions with one installed plugin.
+- [ ] Develop a reusable final-image AA adapter with runtime capability checks and verify it in distinct engines.
+- [x] Add global/title scope editing, complete title reset and scoped notification control to the native dialog; hardware validation pending.
+- [ ] Expand the compatibility matrix across game types and separate unsupported rendering paths from unavailable title-specific features.
+- [ ] Keep exact-build FPS/resolution/native-renderer modules inside the same plugin; no universal 60 FPS or 4x MSAA claim.
 
-- [ ] Testar o plugin e a demonstração separados.
-- [ ] Confirmar carregamento, mensagens, abertura do menu e uso do controle.
-- [ ] Confirmar que as preferências são salvas e recuperadas após reiniciar.
-- [ ] Testar várias trocas de jogo, sessões longas e uso com outros plugins.
-- [ ] Verificar os arquivos de registro e o comportamento quando uma operação falha.
+The current resident has no game render adapter; broad filtering support remains pending.
 
-## 2. Fazer o filtro funcionar dentro de um jogo
+## Real FPS and performance
 
-A demonstração desenha sua própria cena. Para melhorar um jogo, o plugin precisa acessar a imagem que ele produz e devolvê-la corretamente à tela.
+See [PERFORMANCE-CHECKLIST.md](docs/PERFORMANCE-CHECKLIST.md) for exact dependencies and acceptance criteria.
 
-- [ ] Capturar a imagem de um jogo de teste, com versão identificada.
-- [ ] Aplicar o filtro sem alterar incorretamente a forma como o jogo desenha.
-- [ ] Ligar e desligar o efeito e confirmar que o estado mostrado no menu é verdadeiro.
-- [ ] Comparar imagem, tempo de cada quadro e uso de memória com o filtro ligado e desligado.
-- [ ] Manter a imagem original quando o processamento não for compatível ou falhar.
+- [x] Rebrand project/plugin, build outputs, configuration and native UI as XenosBoost360.
+- [x] Add a Performance / FPS native page and validated per-title Original / Performance / Quality requests.
+- [ ] Measure actual game FPS and frame times on hardware.
+- [ ] Add exact-build/TU verification, expected-byte checks and reversible per-game patch lifecycle.
+- [ ] Implement supported FPS-cap/frame-pacing patches, validating simulation speed and audio/input behavior.
+- [ ] Implement lower internal resolution (for example 540p/480p) and reduced shadows, native AA and motion blur where supported.
+- [ ] Apply measured Original / Performance / Quality presets with requested/applied reporting.
+- [ ] Research overclock feasibility separately; no automatic clock, SMC or NAND modifications.
+- [ ] Document measured stock-console output-mode/storage experiments as information, since DashLaunch cannot run there.
 
-## 3. Ampliar para diferentes jogos
+The current profiles save preferences only. No frame interpolation or universal 60 FPS mode is promised.
 
-O primeiro jogo será uma etapa de teste. O objetivo continua sendo uma solução compartilhada entre diferentes jogos e motores gráficos.
+## Implemented locally
+- [x] Native cached title-name lookup and rate-limited read-only SMC temperature-query code, with desktop decoder tests.
+- [x] Bounded combined diagnostic report export, native report page, best-effort exception records and interrupted-session marker.
+- [x] Session-token validation for stale native UI results and a read-only VdSwap fingerprint probe; no presentation hook is installed.
+- [x] Portable requested/applied state model and diagnostics with desktop tests.
+- [x] Standalone shader, two-pass resolved-texture demo and separate resident diagnostics DLL.
+- [x] Retail/unencrypted format conversion into separate outputs; Title/DLL inspection checks.
+- [x] Persistent demo configuration with validation, replacement, backup recovery and safe defaults.
+- [x] Global/per-title configuration loading in the resident worker; AA requests report Unsupported.
+- [x] Low/Medium/High texture-filter parameters and demo controller controls.
+- [x] Resolution-aware demo targets up to 720p; larger output modes use presentation scaling.
+- [x] Native demo notification experiment and native configuration dialog.
+- [x] DashLaunch resident auto-start, private HDD mapping and default configuration creation.
+- [x] Automatic native plugin loading toast dispatched through a title-execution thread.
+- [x] Guide-origin detection and automatic native settings modal; embedded Guide row remains pending.
+- [x] Native per-title request/quality editor, debounce tests and a local DashLaunch test package.
+- [x] Nonblocking demo GPU completion checks, filter bypass, interruption marker and bounded demo logs.
+- [x] Four-stage demo submission benchmark and one-command validation report.
 
-- [ ] Reutilizar o acesso à imagem em jogos com motores gráficos distintos.
-- [ ] Detectar quais situações o filtro consegue tratar corretamente.
-- [ ] Adicionar ao menu a edição das preferências gerais e manter exceções opcionais por jogo.
-- [ ] Testar jogos 2D, 3D, de disco e digitais, com diferentes resoluções.
-- [ ] Avaliar aplicativos caseiros, emuladores e jogos do primeiro Xbox separadamente.
+## P0: validate the console foundation
+- [ ] Run the Retail-format demo manually and collect A/B images and logs.
+- [ ] Verify resolve, event-query completion, settings save/relaunch and every quality level.
+- [ ] Verify resident base address, image loading, storage mount, thread lifetime and title transitions.
+- [ ] Capture a known title's framebuffer through an exact, verified render adapter.
+- [ ] Apply the filter while preserving GPU state; default to bypass for unknown combinations.
 
-Os ajustes específicos de cada jogo deverão ficar dentro do mesmo plugin. Veja os [detalhes de compatibilidade](docs/ARCHITECTURE.md#universal-installation-and-broad-game-compatibility).
+## P1: interactive plugin and diagnostics
+- [ ] Add a non-destructive Xbox Guide XUI entry with verified lifecycle.
+- [ ] Validate native notification ABI/thread/delivery on the target kernel.
+- [ ] Integrate the implemented native per-title editor as an embedded Guide XUI page/entry.
+- [ ] Measure actual game frame pacing, isolated GPU cost and internal resolution.
+- [ ] Add verified game names, temperature readings and Title Update numbers.
+- [ ] Complete resident fault recovery and advanced crash diagnostics.
 
-## 4. Melhorar a imagem sem perder detalhes demais
+## Additional image-quality work (planned; no new filters implemented)
 
-Forza Horizon é a referência visual preferida: observar carros, cercas, vegetação e montanhas com a câmera em movimento.
+See [IMAGE-QUALITY-CHECKLIST.md](docs/IMAGE-QUALITY-CHECKLIST.md) for dependencies, acceptance criteria and historical evidence.
 
-- [ ] Fazer o filtro atual funcionar antes de adicionar novos métodos.
-- [ ] Estudar a filtragem de texturas de chão e paredes distantes, chamada AF.
-- [ ] Estudar SMAA, uma técnica de suavização de bordas.
-- [ ] Avaliar métodos temporais, que usam informações de outros quadros para reduzir cintilação.
-- [ ] Avaliar MSAA 2x/4x, suavização de vegetação e combinações com filtros, quando o jogo permitir.
-- [ ] Tratar renderização em resolução maior como experimento de custo elevado.
-- [ ] Manter desfoque de profundidade opcional e separado da suavização de serrilhado.
-- [ ] Medir nitidez, borrão, rastros, leitura do menu e custo em FPS de cada alternativa.
+- [ ] Get the existing filter working in one verified game adapter before adding more algorithms.
+- [ ] Research title-specific mipmap/sampler overrides and measure AF 2x/4x/8x/16x where supported.
+- [ ] Port and evaluate SMAA 1x with its complete multi-pass/lookup-texture pipeline.
+- [ ] Research temporal jitter/history/reprojection for supported titles; SMAA T2x is not a simple 1x preset.
+- [ ] Evaluate alpha-to-coverage only for compatible MSAA cutout-material paths, then additional transparency sampling if affordable.
+- [ ] Restrict SSAA to a measured experiment; keep DoF optional and separate from AA.
+- [ ] Build the user's reference-capture set, prioritizing Forza Horizon (2012) and comparing distant detail with GTA V; verify techniques per title/mode.
+- [ ] Research title-specific native MSAA 2x/4x with selective post-processing and suitable coverage, budgeting resources and FPS cost before implementation.
 
-Todos esses novos métodos continuam em pesquisa. As tarefas e fontes estão no [plano técnico de imagem](docs/IMAGE-QUALITY-CHECKLIST.md).
-
-## 5. Buscar mais fluidez em jogos compatíveis
-
-As páginas **Graphics / AA** e **Performance / FPS** já estão no código. Os perfis **Original**, **Performance** e **Quality** ainda só guardam preferências.
-
-- [ ] Medir o FPS real e a regularidade dos quadros dos jogos.
-- [ ] Identificar a versão exata de cada jogo antes de aplicar uma alteração.
-- [ ] Criar mudanças verificadas para limites de FPS e apresentação dos quadros.
-- [ ] Reduzir resolução interna, sombras, AA do próprio jogo ou motion blur onde houver suporte.
-- [ ] Mostrar quais alterações foram realmente aplicadas e permitir voltar ao comportamento original.
-- [ ] Confirmar que física, velocidade do jogo, áudio e controles continuam corretos.
-
-Não existe modo universal de 60 FPS. Overclock fica como pesquisa separada; a versão atual não altera frequências, voltagens, SMC ou NAND.
-
-As notas para consoles originais, como testes de saída de vídeo e armazenamento, são informações para estudo: o plugin exige RGH/JTAG. Veja o [plano técnico de desempenho](docs/PERFORMANCE-CHECKLIST.md).
-
-## 6. Completar a interface e as informações de teste
-
-- [ ] Criar uma opção própria dentro do Xbox Guide; a janela atual não é esse menu integrado.
-- [ ] Confirmar as mensagens nativas no console.
-- [ ] Obter nomes de jogos, atualização instalada, resolução interna e temperaturas com dados verificados.
-- [ ] Medir o custo gráfico e melhorar o registro de falhas e a recuperação.
-
-## 7. Preparar uma primeira versão pública de testes
-
-- [ ] Executar a [lista de jogos de teste](CHECKLIST.md#jogos-previstos-para-testes).
-- [ ] Corrigir problemas e otimizar com base em medições do console.
-- [ ] Publicar uma versão Alpha somente depois de ter resultados reais e limites de compatibilidade documentados.
-
-Para entender as siglas, use o [glossário](docs/GLOSSARIO.md).
+## P2: compatibility and publication
+- [ ] Test the six-game matrix in the checklist, other plugins and prolonged sessions.
+- [ ] Optimize based on actual hardware measurements.
+- [ ] Release an Alpha only after console evidence is available.

@@ -13,6 +13,8 @@
     <ClInclude Include="..\src\plugin_policy.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="..\src\quality.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="..\src\settings.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="..\src\telemetry.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="..\src\diagnostic_report.h"><Filter>Header Files</Filter></ClInclude>
     <None Include="..\config\resident.xml"><Filter>Configuration</Filter></None>
     <None Include="..\config\XenosBoost360.plugin.ini"><Filter>Configuration</Filter></None>
     <None Include="..\config\launch.example.ini"><Filter>Configuration</Filter></None>

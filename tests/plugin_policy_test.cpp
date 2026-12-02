@@ -5,6 +5,14 @@
 #include <cstring>
 using namespace xenosboost360;
 int main() {
+    TitleSession session;
+    assert(session.observe(0x1234,true));unsigned long oldEpoch=session.epoch();
+    assert(session.accepts(0x1234,oldEpoch));
+    assert(!session.observe(0x1234,true));
+    assert(session.observe(0x1234,false));assert(!session.accepts(0x1234,oldEpoch));
+    assert(session.observe(0x1234,true));assert(!session.accepts(0x1234,oldEpoch));
+    assert(session.accepts(0x1234,session.epoch()));
+    assert(session.observe(0x5678,true));assert(!session.accepts(0x1234,session.epoch()));
     Settings defaults;
     assert(defaults.profile==OriginalProfile);
     assert(strcmp(gameProfileStatus(OriginalProfile),"unchanged")==0);

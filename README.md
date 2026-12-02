@@ -1,91 +1,119 @@
-# XenosBoost360
+# 🎮 XenosBoost360
 
-Um projeto para melhorar a imagem e buscar mais fluidez nos jogos do Xbox 360.
+**One DashLaunch plugin for Xbox 360 image-quality and performance research.**
 
-A ideia é instalar **um único plugin no DashLaunch** e usá-lo em diferentes jogos, com uma configuração geral e ajustes individuais quando necessário. Plugin é um programa que fica carregado enquanto você usa o console.
+The goal is to install once, use global defaults across different games, and apply optional title-specific adjustments where supported. Forza Horizon is our main visual reference for clean edges and stable distant scenery.
 
-**O projeto está em desenvolvimento. A versão atual ainda não melhora os gráficos nem aumenta o FPS dos jogos.** Já existe uma base de menus, configurações e registros de teste. Essa base foi compilada no computador, mas ainda precisa ser testada em um Xbox 360 real.
+> 🚧 **Development build:** game anti-aliasing and FPS improvements are not implemented. The resident plugin, menus, settings, title metadata, temperature-query code and report exporter compile locally. No real-console test has been performed.
 
-## O que queremos melhorar
+## 🧩 What this build contains
 
-- **Menos serrilhado:** suavizar os “degraus” nas bordas de carros, prédios e outros objetos.
-- **Cenário distante mais estável:** reduzir o efeito de detalhes piscando em fios, cercas e vegetação durante o movimento.
-- **Mais fluidez, quando possível:** buscar mais quadros por segundo ou menos quedas, com ajustes compatíveis com cada jogo.
-- **Uso simples:** instalar uma vez e controlar as opções pelo próprio console.
+| Component | Current behavior | Validation |
+| --- | --- | --- |
+| Resident plugin | Starts a background worker when DashLaunch loads it | PowerPC build/format checks pass; hardware pending |
+| Native menu | Requests a settings dialog when the Xbox/Guide button opens system UI | Compiled; delivery/controller behavior unverified |
+| Global/title settings | Edit AA requests, quality, profile and notifications; reset a title to global defaults | Storage/scope logic tested on PC; console I/O pending |
+| Title metadata | Title ID, Media ID, raw versions; cached title name when XAM supplies a valid result | Parsing tested; native queries unverified |
+| Sensors | Read-only SMC CPU/GPU/eDRAM/chassis temperature query, at most once per 10 seconds | Decoder tested; readings need hardware comparison |
+| Diagnostics | Rotating logs, best-effort exception records and combined `Report.txt` export | Export bounds/replacement tested on PC |
+| Presentation research | Read-only VdSwap export/address/instruction fingerprint inspection | Does not install a hook or process frames |
+| Standalone demo | Separate synthetic scene with experimental AA and a four-stage benchmark | Compiled; console testing pending |
+| AA / FPS changes in games | No game renderer or performance patches | Not implemented |
 
-Forza Horizon é a principal referência visual do projeto. Os jogos citados nos documentos são exemplos para estudo e testes; ainda não existe uma lista de jogos com melhorias comprovadas pelo plugin.
+The [developer checklist](CHECKLIST.md) tracks **24/44 original tasks implemented in their stated local scope (54.5%)**. This counts tasks, not effort or production readiness. Additional global-UI/report/recovery work is tracked separately.
 
-## O que já existe e o que falta
+## ▶️ What should happen after enabling the plugin?
 
-“Implementado” significa que o código foi escrito e passou pelas verificações locais indicadas. O funcionamento no console continua sem confirmação.
+Expected behavior on the supported console, **still awaiting hardware validation**:
 
-| Parte | Situação atual |
+1. DashLaunch loads the **Resident** XEX. The worker waits briefly and checks kernel **2.0.17559.0**.
+2. It mounts the internal HDD, creates `Hdd:/XenosBoost360/` and `Titles/`, and creates default settings when missing. A `.disable` marker stops the worker.
+3. Once a title is stable, it requests the native message **“XenosBoost360 loaded. Game AA/FPS patches unavailable.”**
+4. It records title/session information, output size, available RAM, cached names and valid temperature replies. Missing data remains unknown.
+5. Pressing the central Xbox/Guide button schedules the native settings dialog. Open **More / close → Settings scope** to edit global defaults or this title's complete profile.
+6. Open **More / close → Diagnostics / report → Export report** to save `Hdd:/XenosBoost360/Report.txt`. A successful export is shown in the dialog and logged.
+7. Selecting AA On, Performance or Quality saves a request. **It does not change game graphics, resolution or FPS.**
+
+The menu is a Guide-triggered native dialog, not an embedded row inside the original Guide. Unsupported kernels/storage failures can stop startup. Native UI, sensors and long sessions still need console testing.
+
+## 🖥️ Requirements
+
+- A real Xbox 360 with **RGH/JTAG and DashLaunch**.
+- Current kernel target: **2.0.17559.0**.
+- An internal HDD for settings, reports and logs.
+
+This plugin does not run on a stock/locked console. Homebrew, emulators and original Xbox backward compatibility need separate validation.
+
+## 📦 Installation and files
+
+Use the resident plugin, not the separate demo:
+
+| Generated output | Purpose |
 | --- | --- |
-| Plugin para carregar pelo DashLaunch | Compilado; falta testar no console |
-| Janela de configurações ao abrir o botão Xbox/Guide | Implementada; falta confirmar se aparece e funciona corretamente |
-| Salvar preferências gerais e por jogo | Implementado; falta testar a gravação no console |
-| Mensagens de carregamento e arquivos de registro | Implementados; falta validar no console |
-| Demonstração separada do filtro de imagem | Compilada; falta testar no console |
-| Aplicar o filtro à imagem dos jogos | Ainda não implementado |
-| Aumentar FPS ou alterar efeitos dos jogos | Ainda não implementado |
-| Compatibilidade ampla entre jogos | Objetivo; ainda não comprovada |
-| Opção própria dentro do menu original do Xbox Guide | Pendente; hoje há apenas uma janela acionada ao abrir o Guide |
+| `Release/RGH/Resident/XenosBoost360.xex` | DashLaunch plugin candidate |
+| `Release/XenosBoost360-DashLaunch-Xbox360-test.zip` | Local test package: plugin, settings, fresh example, launch snippet, quick start and installation guide |
+| `Release/RGH/Demo/XenosBoost360.xex` | Standalone demo; launch manually as an app |
 
-Escolher **Performance**, **Quality** ou solicitar AA no menu apenas salva uma preferência nesta versão. Isso ainda não aplica uma melhoria ao jogo.
+1. Back up your existing `launch.ini`.
+2. Copy the resident XEX and INI to `Hdd:/XenosBoost360/`.
+3. In DashLaunch → Plugins, choose an **empty** slot and select `Hdd:/XenosBoost360/XenosBoost360.xex`.
+4. Save your existing configuration and reboot when ready to test.
 
-## Em qual Xbox funciona?
+Do not replace your whole `launch.ini` with the snippet. Existing occupied plugin slots must be preserved. Builds do not deploy to a console automatically.
 
-Esta versão foi feita para **Xbox 360 desbloqueado com RGH/JTAG e DashLaunch**, com sistema **2.0.17559.0** e HD interno para guardar configurações e registros.
+See [installation, disabling and migration](docs/INSTALL-DASHLAUNCH.md) and the [package quick start](docs/TEST-PACKAGE.md). Binaries are generated locally; they are not committed to this source repository.
 
-O plugin não funciona em um Xbox 360 original/travado. Emuladores, aplicativos caseiros e jogos do primeiro Xbox precisam de testes separados.
+## ⚙️ Default settings
 
-## Vai funcionar em todos os jogos?
+```ini
+[Graphics]
+Enabled=false
+Quality=Medium
 
-Esse é o objetivo de compatibilidade: um plugin para diferentes jogos e motores gráficos, que são os sistemas usados para desenhar cada jogo.
+[Interface]
+Notifications=true
 
-Primeiro precisamos fazer o filtro funcionar em um jogo e depois comprovar que a mesma solução funciona em outros. Se uma situação não for compatível, o plano é manter a imagem original e informar isso.
+[Plugin]
+OpenOnGuide=true
+StartupNotification=true
 
-Desbloquear FPS, mudar a resolução interna e alterar sombras ou efeitos depende de suporte à versão exata de cada jogo. Esses ajustes poderão fazer parte do mesmo plugin. **Não há promessa de 60 FPS em todos os jogos.** Melhorar a imagem também pode consumir mais processamento; será preciso medir o resultado de cada opção.
+[Performance]
+Profile=Original
 
-## Por onde começar
+[Diagnostics]
+ReadTemperatures=true
+```
 
-| Quero… | Leia |
-| --- | --- |
-| Entender os próximos passos | [Plano de desenvolvimento](ROADMAP.md) |
-| Ver as tarefas feitas e pendentes | [Lista de tarefas](CHECKLIST.md) |
-| Preparar um teste no console | [Instalação pelo DashLaunch](docs/INSTALL-DASHLAUNCH.md) |
-| Entender as opções do menu | [Configurações](docs/CONFIGURATION.md) |
-| Saber o que enviar depois de um teste | [Registros e diagnóstico](docs/DIAGNOSTICS.md) |
-| Testar a demonstração separada | [Guia da demonstração](docs/DEMO.md) |
-| Entender uma sigla | [Glossário](docs/GLOSSARIO.md) |
+Global settings: `Hdd:/XenosBoost360/XenosBoost360.ini`.
+Title overrides: `Hdd:/XenosBoost360/Titles/XXXXXXXX.ini`.
+Profiles are complete snapshots, including notification and Guide options. Global edits do not override a valid title profile; **Reset this title** removes that profile and its recovery files.
 
-## Qual arquivo é o plugin?
+`Graphics/Quality` is the requested AA filter level. `Performance/Profile` is a separate Original/Performance/Quality preference. See [configuration and recovery](docs/CONFIGURATION.md).
 
-| Arquivo gerado no computador | Para que serve |
-| --- | --- |
-| `Release/RGH/Resident/XenosBoost360.xex` | Plugin usado pelo DashLaunch |
-| `Release/XenosBoost360-DashLaunch-Xbox360-test.zip` | Pacote local de teste com plugin, configurações e instruções |
-| `Release/RGH/Demo/XenosBoost360.xex` | Demonstração aberta como aplicativo; não deve ocupar um slot de plugin |
+## 🌍 Broad compatibility goal
 
-Esses arquivos são gerados ao compilar o projeto e não ficam no código-fonte do GitHub. O pacote atual serve para testar a base do plugin; não é uma versão final com melhorias gráficas prontas.
-O ZIP inclui um `README.md` de início rápido em português, as instruções e um exemplo atualizado das configurações. Esse texto também pode ser lido no [guia do pacote de teste](docs/TEST-PACKAGE.md).
+The initial game list is a validation matrix, not a final whitelist. We want a reusable final-image filter across different engines, with capability checks and bypass when unsupported.
 
-O passo a passo completo está no [guia de instalação](docs/INSTALL-DASHLAUNCH.md). Os arquivos usam o nome XenosBoost360; o nome anterior do projeto era XenosAA.
+Unlocking FPS, changing internal resolution, native MSAA/AF and material/effect edits need exact game-build support. Those optional modules should live inside the same plugin. Higher image quality can cost GPU time; universal 60 FPS or free 4x MSAA is not promised.
 
-## Para quem vai desenvolver
+See [architecture](docs/ARCHITECTURE.md), [image-quality research](docs/IMAGE-QUALITY-CHECKLIST.md) and [performance work](docs/PERFORMANCE-CHECKLIST.md).
 
-Abra [XenosBoost360.sln](XenosBoost360.sln) no Visual Studio 2010, com o SDK do Xbox 360 obtido legalmente, e selecione `Release | Xbox 360`.
+## 🛠️ Build and validation
 
-- [Como compilar e verificar](docs/BUILD.md)
-- [Configuração do Visual Studio](docs/VISUAL-STUDIO-2010.md)
-- [Como contribuir e onde está cada parte do código](CONTRIBUTING.md)
-- [Como planejamos o funcionamento](docs/ARCHITECTURE.md)
-- [Pesquisa sobre imagem e serrilhado](docs/IMAGE-QUALITY-CHECKLIST.md)
-- [Pesquisa sobre FPS e desempenho](docs/PERFORMANCE-CHECKLIST.md)
-- [Fontes técnicas consultadas](docs/RESEARCH.md)
+Open [XenosBoost360.sln](XenosBoost360.sln) in Visual Studio 2010 with a legally obtained Xbox 360 SDK, then select **Release | Xbox 360**.
 
-Os guias de uso estão em português. Os nomes das opções do programa, o código e parte das referências técnicas continuam em inglês.
+```powershell
+./validate.ps1 -XexTool C:/path/to/XexTool.exe
+```
 
-## Licença
+This runs **six desktop suites**, compiles both PowerPC targets/shaders and checks separate Retail/unencrypted Title and DLL outputs. Report: `build/validation.txt`.
 
-Veja [LICENSE](LICENSE). Componentes de outros autores mantêm suas próprias licenças.
+PC tests cover state/configuration, scoped storage, profile reset, session tokens, telemetry decoding, report limits and diagnostics. They do not emulate console execution or establish a compatible game renderer.
+
+- [Developer checklist](CHECKLIST.md) · [Roadmap](ROADMAP.md)
+- [Build instructions](docs/BUILD.md) · [VS2010 setup](docs/VISUAL-STUDIO-2010.md)
+- [Diagnostics and report contents](docs/DIAGNOSTICS.md) · [Demo controls](docs/DEMO.md)
+- [Resident design](docs/RESIDENT.md) · [Research references](docs/RESEARCH.md)
+- [Contributor guide](CONTRIBUTING.md) · [Glossary](docs/GLOSSARY.md)
+
+All project documentation, comments and UI strings are maintained in **English**. The previous project name was XenosAA. See [LICENSE](LICENSE); third-party work retains its own license.

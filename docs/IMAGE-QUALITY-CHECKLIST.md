@@ -1,15 +1,5 @@
 # Image quality and distant detail: implementation checklist
 
-## Em palavras simples
-
-Esta é a lista detalhada de pesquisas para deixar bordas e cenários distantes mais limpos. Forza Horizon é a principal referência visual; isso não significa que o plugin já reproduza o resultado desse jogo.
-
-Primeiro precisamos aplicar o filtro atual à imagem de um jogo e medir o resultado. Depois podemos estudar outras técnicas para texturas, vegetação e detalhes em movimento. Algumas analisam a imagem pronta; outras precisam mudar a forma como cada jogo desenha a cena.
-
-**Os novos efeitos desta lista ainda não estão implementados no plugin.** Uma imagem mais suave também pode ficar borrada ou custar FPS, por isso cada opção precisa ser comparada no console.
-
-Para uma visão curta, leia o [plano de desenvolvimento](../ROADMAP.md). As seções abaixo mantêm os requisitos e as fontes para quem pesquisa ou programa. Use o [glossário](GLOSSARIO.md) para as siglas.
-
 Updated 2026-12-02. Target: real Xbox 360 RGH/JTAG with DashLaunch.
 This is an additional research/development backlog, separate from the original 44-task checklist.
 None of the new AF, SMAA, temporal, coverage, supersampling or depth-of-field features below is implemented in the resident plugin.
@@ -19,7 +9,7 @@ Do not add these research items to the existing completion percentage or treat a
 
 The resident DLL has startup, native UI requests, settings and diagnostics, but **no game render adapter**.
 The directional FXAA-style filter only processes the standalone demo.
-The essential missing work is obtaining the right game resources at the right time, processing them and restoring GPU state.
+The essential missing work is obtaining the right game resources at the right time, processing them and restoring GPU state. The resident now records a read-only VdSwap entry fingerprint for research; this does not install a hook or capture a framebuffer.
 The user's priority is a shared filter path across games and engines, using one DashLaunch installation and global defaults.
 Use the first verified title as a development fixture, then prove the same adapter in distinct engines; the reference list is not the final supported-title whitelist.
 See [broad-compatibility tasks](ARCHITECTURE.md#universal-installation-and-broad-game-compatibility). Resource-specific/native-renderer techniques still need separate validated integration.

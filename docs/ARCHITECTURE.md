@@ -1,13 +1,5 @@
 # Xbox Guide integration
 
-## Em palavras simples
-
-Este documento explica como queremos organizar o funcionamento do plugin. A proposta é instalar uma vez no DashLaunch, ter opções gerais e usar ajustes por jogo quando necessário.
-
-Hoje há código para carregamento, janelas, preferências e registros. A parte que acessará e filtrará a imagem dos jogos ainda falta. A janela atual pode ser acionada pelo botão Xbox, mas não é uma opção integrada ao menu original.
-
-As próximas seções guardam detalhes para quem desenvolve. Para acompanhar as prioridades sem esses detalhes, leia o [plano de desenvolvimento](../ROADMAP.md) e o [glossário](GLOSSARIO.md).
-
 ## Universal installation and broad game compatibility
 
 Product goal: one resident DashLaunch plugin, installed once, that remains available as the player switches between games.
@@ -28,7 +20,7 @@ Unknown or failing paths keep the original picture and report unsupported. Exact
 - [ ] Validate the resident lifecycle through multiple game launches with one DashLaunch slot.
 - [ ] Implement and verify a shared presentation/framebuffer adapter, starting with one reproducible title and then a second distinct engine.
 - [ ] Separate generic capability detection from exact-title patch selection and track their status independently.
-- [ ] Reuse global preferences automatically; add a native global-settings editor and optional per-title reset/override controls.
+- [x] Reuse global preferences and add native global/title editing and complete-profile reset controls; hardware validation pending.
 - [ ] Test 2D, 3D, XBLA, disc/digital releases, varied engines, resolutions and title transitions; record exact tested builds and rendering paths.
 - [ ] Validate homebrew, emulators and original Xbox backward compatibility separately; do not imply support from ordinary Xbox 360 tests.
 - [ ] Measure cost and coexistence with other plugins and preserve bypass/recovery on incompatible paths.
@@ -45,6 +37,10 @@ The original Guide must remain functional; do not replace the entire Guide.
 - Quality: Low / Medium / High
 - Show Notifications: On / Off
 - Status: Disabled / Pending / Active / Unsupported
+- Editing scope: Global defaults / This title
+- Reset this title to global defaults
+- Diagnostics: native title name, output size, RAM and valid temperatures
+- Export combined Report.txt
 - Restore Defaults
 - Back (B); Select (A)
 
@@ -86,3 +82,9 @@ Initial tests are offline on homebrew, then explicitly supported games.
 - https://github.com/pookatv/XenonFPS
 
 These are references, not bundled dependencies or evidence that XenosBoost360 works.
+
+## Implemented UI/session boundaries
+
+The system worker owns configuration, logs, report exports and sensor queries. UI title threads receive immutable job snapshots and return actions. Every job carries a polling-observed title-session token; changed titles, exits and same-ID relaunches invalidate old actions. Polling can still miss transitions shorter than its interval.
+
+Global edits target the global INI. Per-title edits save complete snapshots. Reset removes only the selected title profile and its `.tmp`, `.bak` and `.bak.tmp` siblings. Native UI delivery and transitions still require console tests.

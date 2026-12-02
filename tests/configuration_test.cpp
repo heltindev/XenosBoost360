@@ -21,6 +21,7 @@ int main() {
     assert(loaded.enabled && loaded.quality==High && !loaded.notifications);
     assert(!loaded.openOnGuide && !loaded.startupNotification);
     assert(loaded.profile==PerformanceProfile);
+    assert(loaded.readTemperatures);
     cfg.enabled=false;cfg.quality=Low;cfg.profile=QualityProfile;
     assert(saveConfiguration(path,cfg));
     assert(loadConfiguration(path,loaded)==ConfigLoaded && !loaded.enabled && loaded.quality==Low);
@@ -69,6 +70,27 @@ int main() {
     assert(loadTitleConfiguration(path,".",0x545408A7UL,loaded)==ConfigInvalid);
     assert(!loaded.enabled && loaded.quality==Medium);
     assert(loaded.profile==QualityProfile); // corrupt title must not leak another profile
+    Settings globalEdit;globalEdit.quality=Low;globalEdit.readTemperatures=false;
+    bool globalSaved=saveScopedConfiguration(path,".",0x545408A7UL,true,globalEdit);
+    if(!globalSaved)fprintf(stderr,"Global settings save failed: errno=%d quality=%d profile=%d readTemps=%d\n",errno,globalEdit.quality,globalEdit.profile,globalEdit.readTemperatures);
+    assert(globalSaved);
+    assert(loadScopedConfiguration(path,".",0x545408A7UL,true,loaded)==ConfigLoaded);
+    assert(loaded.quality==Low && !loaded.readTemperatures);
+    title.quality=High;assert(saveScopedConfiguration(path,".",0x545408A7UL,false,title));
+    assert(loadScopedConfiguration(path,".",0x545408A7UL,true,loaded)==ConfigLoaded && loaded.quality==Low);
+    assert(loadScopedConfiguration(path,".",0x545408A7UL,false,loaded)==ConfigLoaded && loaded.quality==High);
+    // Restore the original global fixture for reset/recovery assertions below.
+    assert(saveConfiguration(path,cfg));
+    // Reset must remove backup recovery too, otherwise an old override returns.
+    title.quality=Low;assert(saveConfiguration(titlePath,title));
+    title.quality=High;assert(saveConfiguration(titlePath,title));
+    assert(resetTitleConfiguration(".",0x545408A7UL));
+    assert(loadTitleConfiguration(path,".",0x545408A7UL,loaded)==ConfigLoaded);
+    assert(!loaded.enabled && loaded.quality==Medium && loaded.profile==QualityProfile);
+    assert(resetTitleConfiguration(".",0x545408A7UL)); // already absent
+    assert(!resetTitleConfiguration(".",0));
+    loaded.enabled=true;
+    assert(loadScopedConfiguration("absent-scoped-config.ini",".",0,true,loaded)==ConfigMissing && !loaded.enabled);
     clear(titlePath);clear(path);
     cfg.profile=static_cast<GameProfile>(99);
     assert(!saveConfiguration(path,cfg));

@@ -40,6 +40,8 @@
     <ClInclude Include="..\src\plugin_policy.h" />
     <ClInclude Include="..\src\quality.h" />
     <ClInclude Include="..\src\settings.h" />
+    <ClInclude Include="..\src\telemetry.h" />
+    <ClInclude Include="..\src\diagnostic_report.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="..\config\resident.xml" />

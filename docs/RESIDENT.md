@@ -1,13 +1,5 @@
 # Xbox 360 DashLaunch resident plugin
 
-## Em palavras simples
-
-“Residente” é a versão do programa preparada para continuar carregada enquanto você troca de jogo. O DashLaunch inicia esse plugin; ele tenta abrir o menu quando você usa o botão Xbox e guarda preferências e registros no HD.
-
-Essa base foi compilada, mas ainda precisa ser testada no console. Ela ainda não processa a imagem dos jogos nem aumenta FPS. Para copiar os arquivos e preparar um teste, use o [guia de instalação](INSTALL-DASHLAUNCH.md).
-
-As seções seguintes explicam as tarefas em segundo plano e outros detalhes de programação. As siglas estão no [glossário](GLOSSARIO.md).
-
 This is a native PowerPC system DLL for a real Xbox 360 RGH/JTAG console.
 Target kernel: 2.0.17559.0. Current image base: 0x91C00000.
 Build and Retail/unencrypted format checks pass locally. Hardware operation remains unverified.
@@ -48,7 +40,7 @@ Only the worker accesses configuration/log files. Per-title snapshots fall back 
 Title ID polling: 100 ms; heartbeat and metadata: approximately five seconds.
 Metadata: execution media ID/raw version/base version, output resolution and available physical memory.
 Titles.log includes requested_profile, performance_state (unchanged/unsupported) and game_fps=unknown.
-Output resolution is not internal game resolution. Actual game FPS, GPU cost, game names, temperatures and crash dumps are unavailable.
+Output resolution is not internal game resolution. Valid cached title names and rate-limited temperature replies are now queried; those native calls remain hardware-unverified. Actual game FPS, GPU cost, internal resolution, verified TU numbers and full crash dumps remain unavailable.
 
 Hdd:/XenosBoost360 contains:
 - Plugin.log / Plugin.previous.log: startup, Guide detection, UI failures and notification requests.
@@ -66,3 +58,13 @@ Remove the DashLaunch entry and reboot for unloading.
 Base-address coexistence, global storage mapping, title switches, Guide routing, native notifications and long sessions still need console tests.
 
 See [installation](INSTALL-DASHLAUNCH.md), [research references](RESEARCH.md) and [configuration](CONFIGURATION.md).
+
+## New diagnostics and lifecycle code
+
+- The worker uses KeDelayExecutionThread for kernel-only delays.
+- TitleSession tokens invalidate outstanding jobs after observed title changes, exits and same-ID relaunches. This cannot detect transitions shorter than polling.
+- More / close exposes Settings scope and Diagnostics / report. The worker owns global/title saves/reset, sensor requests and Report.txt export.
+- Native names use XAM cache results with bounded encoding validation. SMC command 0x07 is the only sensor request; no fan/clock/voltage/NAND controls are sent.
+- VdSwap ordinal/address/four-word inspection is read-only and runs once at startup; it is not a hook or game renderer.
+- First-fault exception records are best effort. Resident.running can survive a normal abrupt reboot; it is not a crash classifier.
+- Report.txt combines bounded log tails and settings; see DIAGNOSTICS.md for limits.

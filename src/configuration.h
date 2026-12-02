@@ -87,6 +87,8 @@ inline ConfigResult read(const char* path,Settings& result) {
                     else if(equal(value,"Performance"))next.profile=PerformanceProfile;
                     else if(equal(value,"Quality"))next.profile=QualityProfile;
                     else return ConfigInvalid;
+                } else if(equal(section,"Diagnostics") && equal(key,"ReadTemperatures")) {
+                    bit=64;if(!boolean(value,next.readTemperatures))return ConfigInvalid;
                 }
                 if(bit && (seen&bit))return ConfigInvalid;
                 seen|=bit;
@@ -94,13 +96,25 @@ inline ConfigResult read(const char* path,Settings& result) {
         }
         if(!end)break;line=end+1;
     }
-    // Required v1 fields must be present; Plugin/Performance options are optional.
+    // Required v1 fields must be present; later sections are optional.
     if((seen&7)!=7)return ConfigInvalid;
     result=next;return ConfigLoaded;
 }
 inline bool replace(const char* from,const char* to) {
 #if defined(_WIN32) || defined(_XBOX)
-    return MoveFileExA(from,to,MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)!=FALSE;
+    for(unsigned attempt=0;attempt<5;++attempt) {
+        if(MoveFileExA(from,to,MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)!=FALSE)return true;
+#if defined(_WIN32) && !defined(_XBOX)
+        // Host scanners can briefly hold a just-closed INI. Retry sharing/lock
+        // conflicts only; permanent I/O errors still fail immediately.
+        DWORD error=GetLastError();
+        if((error!=ERROR_SHARING_VIOLATION && error!=ERROR_LOCK_VIOLATION) || attempt==4)return false;
+        Sleep(10);
+#else
+        return false;
+#endif
+    }
+    return false;
 #else
     return rename(from,to)==0;
 #endif
@@ -109,9 +123,9 @@ inline bool write(const char* path,const Settings& value) {
     char temp[260];if(!suffix(path,".tmp",temp))return false;
     FILE* f=fopen(temp,"wb");if(!f)return false;
     const char* quality=value.quality==Low?"Low":value.quality==High?"High":"Medium";
-    int n=fprintf(f,"; XenosBoost360 configuration\n[Graphics]\nEnabled=%s\nQuality=%s\n\n[Interface]\nNotifications=%s\n\n[Plugin]\nOpenOnGuide=%s\nStartupNotification=%s\n\n[Performance]\nProfile=%s\n",
+    int n=fprintf(f,"; XenosBoost360 configuration\n[Graphics]\nEnabled=%s\nQuality=%s\n\n[Interface]\nNotifications=%s\n\n[Plugin]\nOpenOnGuide=%s\nStartupNotification=%s\n\n[Performance]\nProfile=%s\n\n[Diagnostics]\nReadTemperatures=%s\n",
         value.enabled?"true":"false",quality,value.notifications?"true":"false",
-        value.openOnGuide?"true":"false",value.startupNotification?"true":"false",gameProfileName(value.profile));
+        value.openOnGuide?"true":"false",value.startupNotification?"true":"false",gameProfileName(value.profile),value.readTemperatures?"true":"false");
     bool ok=n>=0;if(fflush(f)!=0)ok=false;if(fclose(f)!=0)ok=false;
     if(!ok){remove(temp);return false;}
     Settings verified;
@@ -150,6 +164,23 @@ inline bool titleConfigurationPath(const char* directory,unsigned long title,cha
         directory[size-1]=='/' || directory[size-1]=='\\'?"":"/",title);
     return true;
 }
+// Remove only this application's exact title profile and its recovery siblings.
+// The caller owns storage and must reject stale UI jobs before calling.
+inline bool resetTitleConfiguration(const char* directory,unsigned long title) {
+    char path[260];if(!titleConfigurationPath(directory,title,path))return false;
+    const char* tails[]={".tmp",".bak.tmp",".bak",""};
+    bool ok=true;
+    for(unsigned i=0;i<4;++i) {
+        char item[260];if(!config_detail::suffix(path,tails[i],item))return false;
+        errno=0;if(remove(item)!=0 && errno!=ENOENT)ok=false;
+    }
+    return ok;
+}
+inline bool saveScopedConfiguration(const char* global,const char* titles,
+                                    unsigned long title,bool editGlobal,const Settings& value) {
+    if(editGlobal)return saveConfiguration(global,value);
+    char path[260];return titleConfigurationPath(titles,title,path) && saveConfiguration(path,value);
+}
 // Title profiles are complete settings snapshots, falling back to the global file.
 inline ConfigResult loadTitleConfiguration(const char* global,const char* titles,
                                            unsigned long title,Settings& value) {
@@ -160,6 +191,11 @@ inline ConfigResult loadTitleConfiguration(const char* global,const char* titles
     Settings specific=globalValue;ConfigResult result=loadConfiguration(path,specific);
     if(result==ConfigLoaded || result==ConfigRecovered)value=specific;
     return result==ConfigMissing?base:result;
+}
+inline ConfigResult loadScopedConfiguration(const char* global,const char* titles,
+                                             unsigned long title,bool editGlobal,Settings& value) {
+    value=Settings();
+    return editGlobal?loadConfiguration(global,value):loadTitleConfiguration(global,titles,title,value);
 }
 } // namespace xenosboost360
 #endif

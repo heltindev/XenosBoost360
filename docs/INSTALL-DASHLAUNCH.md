@@ -1,94 +1,100 @@
-# Como preparar um teste pelo DashLaunch
+# 📦 XenosBoost360 - DashLaunch installation and test guide
 
-Este guia é para quem já possui um **Xbox 360 com RGH/JTAG e DashLaunch**. A versão atual tem como alvo o sistema **2.0.17559.0** e usa o HD interno para guardar preferências e registros.
+Target: a real Xbox 360 with RGH/JTAG, DashLaunch and kernel **2.0.17559.0**.
+An internal HDD is required for this build's settings and logs.
+This is native PowerPC console code. The desktop tests only check portable logic; they do not simulate an Xbox 360.
 
-**O pacote ainda é experimental. Ele serve para testar carregamento, menus e registros; ainda não melhora a imagem nem aumenta o FPS dos jogos. O funcionamento no console ainda precisa ser confirmado.**
+## Current capability
 
-Se alguma palavra for desconhecida, consulte o [glossário](GLOSSARIO.md).
+The resident system DLL automatically starts its worker when DashLaunch loads it.
+It creates its own Hdd:/XenosBoost360 settings/log folder and does not require diagnostics.enable.
+After a title is running, it requests a native Xbox notification automatically.
+Default message: **XenosBoost360 loaded. Game AA/FPS patches unavailable.**
 
-## 1. Escolher o arquivo certo
+With OpenOnGuide=true, the worker detects system UI opened by the central Xbox button and requests a native XenosBoost360 settings dialog.
+The dialog edits AA requests, quality, game profile and notifications. Use More / close → Settings scope to select global defaults or this title. Reset this title removes its complete override and recovery files.
+**This is a Guide-triggered native modal, not an embedded XenosBoost360 row in the Guide.**
+Actual delivery, modal stacking and controller behavior must be tested on hardware.
+Errors are recorded rather than patched around.
 
-No computador, o pacote gerado pelo projeto fica em `Release/XenosBoost360-DashLaunch-Xbox360-test.zip`.
+There is no game render adapter. The plugin cannot apply AA to games yet.
+AA On is a saved request and produces Unsupported, never a false "AA active" toast.
+The active toast is reserved for future renderer-confirmed state.
 
-| Arquivo ou pasta | Uso |
-| --- | --- |
-| `Release/RGH/Resident/XenosBoost360.xex` | É o plugin para selecionar no DashLaunch |
-| `Release/RGH/Resident/XenosBoost360.ini` | Guarda as preferências do plugin |
-| `Release/RGH/Demo/XenosBoost360.xex` | É a demonstração separada; abra como aplicativo e não a selecione como plugin |
-| `launch.example.ini` | Exemplo de uma entrada; não substitui seu arquivo completo |
+## Install when ready to test
 
-A pasta **Resident** identifica a versão que fica carregada em segundo plano. Mesmo tendo o mesmo nome, o XEX da pasta **Demo** tem outra função.
+1. Keep a copy of your existing launch.ini.
+2. Copy the resident XenosBoost360.xex and XenosBoost360.ini from the test package to **Hdd:/XenosBoost360/**.
+3. In DashLaunch > Plugins choose an empty plugin1..plugin5 slot and select **Hdd:/XenosBoost360/XenosBoost360.xex**.
+4. Save your existing launch.ini with that one added entry.
+5. Reboot. The worker starts automatically; no PC connection is required.
 
-## 2. Copiar e selecionar o plugin
-
-1. Guarde uma cópia do `launch.ini` que você já usa no console.
-2. Crie a pasta `Hdd:/XenosBoost360/` no HD interno do Xbox.
-3. Copie para ela o `XenosBoost360.xex` da pasta **Resident** e o `XenosBoost360.ini` correspondente.
-4. Abra o DashLaunch e entre em **Plugins**.
-5. Escolha um slot vazio entre `plugin1` e `plugin5` e selecione `Hdd:/XenosBoost360/XenosBoost360.xex`.
-6. Salve o seu `launch.ini` com essa entrada e reinicie o console.
-
-Se todos os slots estiverem ocupados, será necessário decidir qual plugin manter antes de adicionar este. Não substitua uma entrada sem identificar o que ela carrega.
-
-Para quem edita o arquivo manualmente, este exemplo só vale se `plugin5` estiver vazio:
+Equivalent INI entry, assuming plugin5 is empty:
 
 ```ini
 [Plugins]
 plugin5 = Hdd:\XenosBoost360\XenosBoost360.xex
 ```
 
-Adicione a entrada ao arquivo existente. Não troque o seu `launch.ini` inteiro pelo exemplo. A compilação no PC não faz essa instalação automaticamente.
+Do not replace your whole launch.ini with the snippet.
+Do not overwrite an occupied plugin slot.
+Use the **resident DLL**. The standalone demo is a different title XEX and must not be installed as a plugin.
+The build scripts do not change any console or local launch.ini.
 
-## 3. O que conferir no primeiro teste
+## Settings
 
-O código foi preparado para criar a pasta de preferências/registros e solicitar uma mensagem depois que um jogo ou aplicativo estiver em execução:
+```ini
+[Graphics]
+Enabled=false
+Quality=Medium
 
-> XenosBoost360 loaded. Game AA/FPS patches unavailable.
+[Interface]
+Notifications=true
 
-A mensagem significa: “XenosBoost360 carregado. Melhorias de AA/FPS indisponíveis”. Ela não confirma melhoria gráfica ou de desempenho.
+[Plugin]
+OpenOnGuide=true
+StartupNotification=true
 
-Ao pressionar o botão central **Xbox/Guide**, o plugin tenta abrir uma janela própria com estas páginas:
+[Performance]
+Profile=Original
 
-| Página | O que permite fazer nesta versão |
-| --- | --- |
-| `Graphics / AA` | Salvar o pedido de suavização e escolher Low, Medium ou High |
-| `Performance / FPS` | Salvar Original, Performance ou Quality e consultar opções planejadas |
+[Diagnostics]
+ReadTemperatures=true
+```
 
-O menu salva as escolhas para o jogo aberto. **Os efeitos ainda não são aplicados.** A janela é acionada ao abrir o Guide; ainda não há uma opção XenosBoost360 integrada ao menu original do Xbox.
+Set OpenOnGuide=false to stop the automatic Guide-triggered dialog.
+Set StartupNotification=false to suppress the boot/loading toast.
+Notifications=false suppresses all plugin toasts without changing other plugins' or system notification preferences.
+No hardcoded notification permission patch is installed.
 
-Precisamos confirmar no console se as mensagens e a janela aparecem, se o controle funciona e se os arquivos são gravados. Depois do teste, copie os registros indicados no [guia de diagnóstico](DIAGNOSTICS.md).
+Global file: Hdd:/XenosBoost360/XenosBoost360.ini.
+Per-title profiles: Hdd:/XenosBoost360/Titles/XXXXXXXX.ini.
+The native dialog saves to the selected global/title scope. Title-scoped actions apply only to the title session that opened the dialog.
+If the title changes or the dialog is cancelled, changes are discarded.
+Each saved profile includes its notification and Guide-opening settings.
+The overview offers Graphics / AA, Performance / FPS and More / close. More contains Settings scope, Diagnostics / report and Close. Performance profiles are saved preferences only: game FPS/resolution/effect patches remain unavailable.
 
-## 4. Ajustes básicos
+## Upgrade from XenosAA
 
-As opções ficam em `Hdd:/XenosBoost360/XenosBoost360.ini`.
+Replace the old plugin slot path with Hdd:/XenosBoost360/XenosBoost360.xex; load only one version.
+Copy the old XenosAA.ini to XenosBoost360/XenosBoost360.ini and the old Titles folder (including backups) if retaining settings.
+Missing Performance/Profile defaults to Original. No files migrate automatically.
+If retaining the disabled state, create the new XenosBoost360/XenosBoost360.disable marker before boot.
 
-| Opção | Significado |
-| --- | --- |
-| `OpenOnGuide=true` | Permite a tentativa de abrir a janela ao pressionar o botão Xbox |
-| `StartupNotification=true` | Permite a mensagem de carregamento |
-| `Notifications=true` | Permite as mensagens do plugin |
-| `Profile=Original` | Mantém a preferência inicial de comportamento original |
+## Disable and collect results
 
-Troque `true` por `false` para desligar a opção correspondente. Para entender todos os campos e as preferências por jogo, leia [Configurações](CONFIGURATION.md).
+Create an empty **Hdd:/XenosBoost360/XenosBoost360.disable** file to stop the worker on its next poll.
+Remove the plugin entry and reboot to unload it. Dynamic unload is unsupported.
+Removing the disable file requires a reboot to restart a stopped worker.
 
-## 5. Parar ou remover o plugin
+Use More / close → Diagnostics / report → Export report to create Hdd:/XenosBoost360/Report.txt. Collect it along with Plugin.log, XenosBoost360.log, Titles.log and Fault.log, plus available rotated copies.
+Plugin.log records startup, export failures, Guide detection, native UI errors and notification requests.
+A logged request does not prove visible delivery. Native name/temperature queries and the menu remain unverified on hardware. Set ReadTemperatures=false to disable SMC queries; compare readings against a known-good tool during testing.
 
-Para pedir que o trabalho em segundo plano pare, crie um arquivo vazio chamado `XenosBoost360.disable` em `Hdd:/XenosBoost360/`. O código verifica esse arquivo periodicamente.
+Resident.running records an incomplete previous resident session or reboot; it is not proof of a crash. VdSwap inspection is read-only; no presentation hook or game filter is installed.
 
-Para retirar o plugin da memória, remova a entrada correspondente no DashLaunch e reinicie. Remover apenas o arquivo de bloqueio não reinicia o trabalho que já parou; é necessário reiniciar o console. A remoção completa do plugin durante a execução não tem suporte.
+## Validation status
 
-## 6. Se você usava XenosAA
-
-1. Crie a nova pasta `Hdd:/XenosBoost360/` e copie o plugin novo.
-2. Para manter preferências, copie `Hdd:/XenosAA/XenosAA.ini` com o novo nome `Hdd:/XenosBoost360/XenosBoost360.ini`.
-3. Se houver uma cópia de recuperação `XenosAA.ini.bak`, copie-a como `XenosBoost360.ini.bak`.
-4. Copie também a pasta `Titles`, com os arquivos e suas cópias de recuperação.
-5. Troque a entrada antiga no DashLaunch pelo caminho do plugin novo. Carregue apenas uma das versões.
-
-Arquivos antigos de configuração são aceitos. Se não houver `Performance/Profile`, a preferência usada será `Original`. A migração não é automática. Para manter o plugin parado, crie o novo arquivo `XenosBoost360.disable` antes de iniciar.
-
-## Detalhes para quem desenvolve
-
-O arquivo do plugin é uma DLL de sistema para PowerPC, com endereço-base atual `0x91C00000`. Compilação e formato Retail/sem criptografia foram verificados no PC; carregamento, conflitos de endereço, tarefas em segundo plano, notificações e navegação ainda precisam de testes reais.
-
-O projeto não instala alterações em jogos, NAND, permissões de notificação ou arquivos originais do Guide. Veja [como o plugin funciona](RESIDENT.md) e as [fontes técnicas](RESEARCH.md).
+PowerPC compilation and Retail/unencrypted DLL format inspection can be checked on the PC.
+Console loading, resident base address 0x91C00000 coexistence, title-thread lifetime, native notifications and Guide-triggered UI remain **untested on hardware**.
+No kernel, NAND, game, notification permission or existing Guide-resource patch is installed.

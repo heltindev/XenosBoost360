@@ -1,92 +1,106 @@
-# Lista de tarefas
+# 📋 Development checklist
 
-Atualizada em 02/12/2026. Esta lista acompanha a base original do projeto: **22 de 44 tarefas implementadas no código**.
+Updated 2026-12-02. **24/44 tasks implemented (54.5%)** by task count, not complexity.
+Checked means implemented and locally tested or compiled in the stated scope.
+No console test has been performed. Demo features do not imply game support.
 
-- **Marcada:** há código e verificações locais no alcance descrito.
-- **Desmarcada:** a tarefa ainda não foi concluída.
-- **Testada no console:** nenhuma tarefa recebeu essa confirmação até agora.
+**User goal: one DashLaunch plugin for broad support across games and engines.**
+Prioritize a reusable final-image AA adapter, global defaults and optional title overrides; see the [universal-plugin tasks](docs/ARCHITECTURE.md#universal-installation-and-broad-game-compatibility).
+Known games are initial validation targets. Generic rendering compatibility and exact-build FPS/resolution/native-AA patches must be tracked separately; neither is currently implemented for games.
 
-Essa contagem não mede o quanto o produto final está pronto. Aumentar FPS, ampliar a compatibilidade e adicionar novos filtros são metas extras, detalhadas no [plano de desenvolvimento](ROADMAP.md), no [plano técnico de imagem](docs/IMAGE-QUALITY-CHECKLIST.md) e no [plano técnico de desempenho](docs/PERFORMANCE-CHECKLIST.md).
+Project name: **XenosBoost360** (formerly XenosAA), covering image quality and real FPS.
+See the [performance implementation checklist](docs/PERFORMANCE-CHECKLIST.md) for the added scope:
+FPS-cap/frame-pacing patches, lower internal resolution, reduced shadows/native AA/motion blur, measured presets, separate overclock research and stock-console notes.
+The native Performance / FPS page and per-title profile preferences are implemented; game optimizations are pending.
+This expanded scope is tracked separately from the original 44-task AA foundation count.
 
-O objetivo é um único plugin para diferentes jogos. Os títulos citados abaixo são alvos de teste, não uma lista de melhorias já disponíveis. Consulte o [glossário](docs/GLOSSARIO.md) para entender as siglas.
+For distant textures, foliage, thin wires and additional AA techniques, see the [image-quality implementation checklist](docs/IMAGE-QUALITY-CHECKLIST.md).
+That expanded backlog covers game integration, mipmaps/AF, SMAA 1x/T2x, alpha coverage, SSAA and optional DoF. It is not counted in the 44-task percentage; those new effects are not implemented in the resident plugin.
+It now also tracks Forza Horizon as the user's main visual reference, the other supplied games as capture/research targets, and title-specific native MSAA plus post-processing experiments. Exact historical techniques remain qualified by evidence; these additions are pending research.
 
-## Base do projeto (5 de 6)
+## Project foundation (5/6)
+- [x] Project structure.
+- [x] Xbox 360 SDK integration.
+- [x] PowerPC compilation.
+- [x] Standalone title XEX build.
+- [x] Separate resident system DLL XEX build.
+- [ ] Retail/RGH conversion AND hardware validation. Conversion now succeeds and inspections identify Retail, Not-Encrypted, Title/DLL respectively; actual loading and resident base address remain unverified.
 
-- [x] Organizar os arquivos e as pastas do projeto.
-- [x] Preparar o uso do kit de desenvolvimento do Xbox 360, chamado SDK/XDK.
-- [x] Compilar código para o processador do Xbox 360, chamado PowerPC.
-- [x] Gerar o arquivo XEX da demonstração, aberta como aplicativo.
-- [x] Gerar um XEX separado para o plugin do DashLaunch.
-- [ ] Concluir a preparação E a validação no console. A conversão dos arquivos já passa nas verificações do PC; falta confirmar carregamento e convivência com outros plugins no Xbox.
+## Graphics engine (4/9)
+- [x] Original experimental directional FXAA-style shader.
+- [x] Two-pass resolved-texture processing in the standalone demo.
+- [ ] Intercept VdSwap with a verified ABI, instruction signature and lifecycle. A read-only export/address/four-instruction probe is implemented; no detour, frame capture or GPU writes are installed.
+- [ ] Capture game framebuffers.
+- [ ] Apply AA to games.
+- [ ] Preserve and restore a game's original GPU state.
+- [x] Low/Medium/High shader parameters and controller selection in the demo.
+- [ ] Measure performance impact on hardware. A four-stage demo benchmark is compiled; results report submitted frames/s, not displayed FPS or isolated GPU time.
+- [x] Parameterized demo render target for supported output sizes, capped at 1280x720. 1080p output uses presentation scaling; full 1080p/eDRAM tiling and game resolution adapters are pending.
 
-## Processamento da imagem (4 de 9)
+## Interface and notifications (4/7)
+- [x] Native XShowMessageBoxUI configuration dialog in the demo.
+- [x] Native notification code: demo Off by default; resident loading toast automatic and On by default, dispatched on a title thread. Delivery untested.
+- [ ] Add XenosBoost360 to the Xbox Guide.
+- [ ] Toggle AA during other games.
+- [x] Automatic save/load of demo settings, validation, temporary-file replacement and last-known-good backup recovery.
+- [ ] Validate native notification ABI, eligible thread and visible delivery on hardware.
+- [x] Global/per-title configuration loading and a Guide-triggered native editor, including scope selection, complete title-profile reset and notification control; no embedded Guide row or game renderer exists yet.
 
-- [x] Escrever um filtro experimental de suavização de bordas, inspirado em FXAA.
-- [x] Processar a imagem em duas etapas na demonstração separada.
-- [ ] Acompanhar a apresentação dos quadros pelo sistema, chamada VdSwap, com funcionamento verificado.
-- [ ] Acessar a imagem produzida pelos jogos.
-- [ ] Aplicar a suavização aos jogos.
-- [ ] Preservar e restaurar as configurações gráficas que o jogo estava usando.
-- [x] Criar opções Low, Medium e High e seleção pelo controle na demonstração.
-- [ ] Medir o impacto no console. O teste atual da demonstração conta quadros enviados para processamento; não mede FPS real de jogos nem tempo isolado da GPU.
-- [x] Ajustar a imagem interna da demonstração até 1280x720. Uma saída maior, como 1080p, amplia essa imagem; renderizar em 1080p completo e alterar a resolução de jogos continuam pendentes.
+## Diagnostics (10/15)
+- [x] Title ID polling (resident candidate; hardware unverified).
+- [x] Media ID and raw execution/base versions (not inferred Title Update number).
+- [x] Session duration.
+- [x] Observed title start/end events (polling limitations apply).
+- [x] Approximately five-second heartbeat.
+- [x] Bounded log rotation, including demo text logs.
+- [x] Available physical RAM query.
+- [x] Output resolution query (not game internal resolution).
+- [x] Native cached title-name lookup with bounded UTF-16/UTF-8 validation and explicit unknown/cache-error fallback. Runtime source is XAM, not an inferred ID table; console cache behavior remains unverified.
+- [ ] Actual game FPS.
+- [ ] Actual game internal resolution.
+- [x] Read-only CPU/GPU temperature-query code via SMC getter 0x07, fractional decoding, validity checks and a 10-second interval. eDRAM/chassis are also decoded. Actual readings remain hardware-unverified.
+- [ ] GPU processing time.
+- [ ] Title Update number.
+- [ ] Advanced crash diagnosis/dumps. Best-effort worker/UI exception code/address records and an interrupted-session marker are implemented; full dumps, hard hangs and fault recovery remain pending.
 
-## Menus, mensagens e preferências (4 de 7)
+## Testing and publication (1/7)
+- [x] Six automated desktop suites covering settings, diagnostics, scoped configuration/recovery/reset, UI/session policy, temperature/name decoding and bounded report export.
+- [ ] Test the demo on Xbox 360.
+- [ ] Test the resident DLL.
+- [ ] Test coexistence with other plugins.
+- [ ] Complete recovery for the resident renderer and lifecycle. Demo has AA-off recovery after an unclean run and bypass on filter/query resource failures; hard GPU hangs and dynamic resident unload remain unresolved.
+- [ ] Test prolonged sessions and title transitions.
+- [ ] Publish first Alpha.
 
-- [x] Criar uma janela de configurações com o sistema de mensagens do Xbox na demonstração.
-- [x] Escrever as notificações nativas. Na demonstração elas começam desligadas; no plugin, a solicitação da mensagem de carregamento começa ligada. Falta confirmar a exibição no console.
-- [ ] Adicionar uma opção XenosBoost360 dentro do Xbox Guide.
-- [ ] Ligar e desligar o efeito gráfico durante outros jogos.
-- [x] Salvar e carregar as preferências da demonstração, validar o arquivo e recuperar uma cópia anterior quando possível.
-- [ ] Confirmar no console se as chamadas das notificações estão corretas e se as mensagens aparecem.
-- [x] Carregar preferências por jogo e criar uma janela acionada ao abrir o Guide. Ainda não há item integrado ao Guide nem processamento da imagem dos jogos.
+## Additional implemented work (outside the original 44-task count)
 
-## Informações e registros de teste (8 de 15)
+- Global-default and current-title editing in the native dialog, with complete-profile fallback/reset.
+- Notifications toggle in the selected settings scope.
+- Same-Title-ID session tokens to reject stale native UI results across observed exits/relaunches.
+- Read-only presentation-entry fingerprint collection; it is not a presentation hook.
+- Diagnostic UI and bounded combined `Report.txt` export with replacement/failure checks.
+- Best-effort `Fault.log` exception records and `Resident.running` interruption marker; neither is a full crash dump.
+- Kernel-only worker delay instead of relying on title-runtime Sleep state.
 
-- [x] Consultar o código de identificação do jogo, chamado Title ID.
-- [x] Consultar Media ID e números internos de versão; eles não confirmam sozinhos a atualização instalada.
-- [x] Registrar a duração observada da sessão.
-- [x] Registrar início e encerramento observados do jogo; uma checagem periódica pode perder eventos muito rápidos.
-- [x] Gravar um sinal de atividade aproximadamente a cada cinco segundos.
-- [x] Limitar o tamanho dos registros e manter uma cópia anterior, inclusive na demonstração.
-- [x] Consultar a memória RAM disponível.
-- [x] Consultar a resolução de saída de vídeo; ela não é necessariamente a resolução interna do jogo.
-- [ ] Mostrar nomes de jogos confirmados.
-- [ ] Medir o FPS real dos jogos.
-- [ ] Identificar a resolução interna real dos jogos.
-- [ ] Consultar as temperaturas de CPU e GPU.
-- [ ] Medir o tempo de processamento da GPU.
-- [ ] Identificar o número da atualização do jogo, chamado Title Update.
-- [ ] Gerar diagnósticos avançados de travamentos.
+All console-facing behavior above is compiled but not hardware-validated.
 
-## Testes e publicação (1 de 7)
+## Evidence and next steps
 
-- [x] Executar testes automáticos no PC para preferências, registros, arquivos de configuração e níveis do filtro.
-- [ ] Testar a demonstração no Xbox 360.
-- [ ] Testar o plugin no Xbox 360.
-- [ ] Testar o uso junto de outros plugins.
-- [ ] Completar a recuperação de falhas do plugin. A demonstração já desliga o filtro depois de uma saída incompleta e ignora o efeito em algumas falhas; travamentos completos da GPU e remoção do plugin em execução continuam sem solução validada.
-- [ ] Testar sessões longas e trocas de jogo.
-- [ ] Publicar a primeira versão Alpha.
+Run `./validate.ps1` for desktop tests, both SDK builds, separate Retail-format conversion and format inspections.
+Report: `build/validation.txt`; generated executables: `Release/RGH/Demo/XenosBoost360.xex` and `Release/RGH/Resident/XenosBoost360.xex`.
 
-## Próximas verificações
+1. When ready to test on the real Xbox 360, follow docs/INSTALL-DASHLAUNCH.md for the resident test package. Verify startup notification, Guide-triggered modal, global/title saves/reset, report export and logs. Compare names/temperature readings with known-good console tools.
+2. Verify resident image base coexistence, HDD mapping and title-thread lifecycle; also launch the standalone demo manually to compare AA Off/On and benchmark results.
+3. Develop a verified render adapter for one known title/kernel combination; preserve GPU state and bypass unknown combinations.
+4. Only then expand game compatibility and integrate Guide XUI.
 
-1. Seguir o [guia de instalação](docs/INSTALL-DASHLAUNCH.md) e conferir carregamento, mensagens, menu, preferências e registros no console.
-2. Abrir a demonstração separadamente e comparar o filtro desligado e ligado em todos os níveis.
-3. Fazer o filtro funcionar em um jogo com versão identificada e medir o resultado.
-4. Repetir em outros motores gráficos e ampliar a compatibilidade do mesmo plugin.
+Hardware matrix (all pending):
 
-Quem desenvolve pode executar `./validate.ps1` para repetir os testes e a compilação no PC. O relatório fica em `build/validation.txt`. Isso não substitui os testes no Xbox.
-
-## Jogos previstos para testes
-
-Todos os testes abaixo estão pendentes. Forza Horizon é a principal referência visual. Outras referências para pesquisa aparecem no [plano técnico de imagem](docs/IMAGE-QUALITY-CHECKLIST.md).
-
-| Jogo | O que observar |
+| Game | Scene |
 | --- | --- |
-| GTA V | Fios, prédios e vegetação |
-| Red Dead Redemption | Cercas, vegetação e objetos distantes |
-| GTA IV | Prédios, sombras e veículos |
-| Minecraft | Bordas dos blocos e objetos distantes |
-| Forza Horizon | Carros, bordas da pista, cercas e montanhas |
-| Far Cry 3 | Vegetação e cenário |
+| GTA V | Wires, buildings, vegetation |
+| Red Dead Redemption | Fences, vegetation, distant objects |
+| GTA IV | Buildings, shadows, vehicles |
+| Minecraft | Block edges and distant objects |
+| Forza Horizon | Cars, track edges and fences |
+| Far Cry 3 | Vegetation and scenery |

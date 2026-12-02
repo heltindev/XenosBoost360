@@ -24,8 +24,9 @@ struct Settings {
     bool openOnGuide;
     bool startupNotification;
     GameProfile profile;
+    bool readTemperatures;
     Settings() : enabled(false), notifications(true), quality(Medium),
-                 openOnGuide(true), startupNotification(true), profile(OriginalProfile) {}
+                 openOnGuide(true), startupNotification(true), profile(OriginalProfile), readTemperatures(true) {}
 };
 
 // Single-owner state. Console adapter must serialize access.

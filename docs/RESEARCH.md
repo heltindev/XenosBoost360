@@ -1,11 +1,5 @@
 # DashLaunch, native UI and Guide research
 
-## Em palavras simples
-
-Este documento reúne fontes consultadas durante o desenvolvimento. Elas ajudam a entender como outros projetos usam o Xbox, mas não comprovam que o XenosBoost360 funciona no console.
-
-Uma técnica existir em outro programa ou em um jogo não significa que já foi implementada aqui. As melhorias de imagem e FPS continuam pendentes, conforme o [plano de desenvolvimento](../ROADMAP.md). Abaixo ficam os links e as decisões técnicas para quem quiser conferir as fontes.
-
 Research reviewed 2026-12-02. References establish implementation patterns, not evidence that XenosBoost360 works on hardware.
 
 | Primary source | Finding used |
@@ -37,3 +31,13 @@ They do not emulate an Xbox 360, prove DashLaunch loading or verify native UI de
 
 Performance research and exact-build patch validation requirements are tracked in [PERFORMANCE-CHECKLIST.md](PERFORMANCE-CHECKLIST.md).
 External console/emulator patch projects are references only; their code and support claims are not imported.
+
+## Telemetry and presentation references
+
+- XAM export ordinals (cached title name 694): https://github.com/xenia-project/xenia/blob/master/src/xenia/kernel/xam/xam_table.inc
+- Kernel export ordinals (SMC 41, VdSwap 603): https://github.com/xenia-project/xenia/blob/master/src/xenia/kernel/xboxkrnl/xboxkrnl_table.inc
+- Homebrew API declaration reference for the cached-name in/out size pointer: https://github.com/paleauraaaa/nxedk/blob/main/include/xam.h
+- Read-temperature reply layout: https://github.com/wurthless-elektroniks/smc360/blob/main/docs/ipc.md
+- External presentation-entry fingerprint and ABI research: https://github.com/pookatv/XenonFPS/blob/main/XenonFPS.cpp
+
+Only independent query/decoder and read-only fingerprint code is added here. No external GPU overlay, hook/detour or shader pipeline is imported. A fingerprint match does not verify a game framebuffer adapter. Native names, sensors and exception behavior still require console evidence.

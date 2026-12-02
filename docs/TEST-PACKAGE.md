@@ -1,39 +1,41 @@
-# XenosBoost360 — leia antes de testar
+# 🎮 XenosBoost360 — read before testing
 
-Este é um pacote experimental para Xbox 360 com RGH/JTAG, DashLaunch, sistema 2.0.17559.0 e HD interno.
+Experimental package for Xbox 360 RGH/JTAG, DashLaunch, kernel 2.0.17559.0 and an internal HDD.
 
-**A versão atual ainda não melhora os gráficos nem aumenta o FPS dos jogos.** O teste é para conferir carregamento, janela de configurações, preferências e registros. O funcionamento no console ainda não foi validado.
+> 🚧 Game AA and FPS patches are not implemented. This package tests loading, native dialogs, settings, metadata, sensor queries and report export. No real-console result has been confirmed.
 
-## Arquivos deste pacote
+## Package contents
 
-| Arquivo | Para que serve |
+| File | Purpose |
 | --- | --- |
-| `XenosBoost360.xex` | Plugin preparado para carregar pelo DashLaunch |
-| `XenosBoost360.ini` | Preferências incluídas no pacote |
-| `XenosBoost360.example.ini` | Exemplo atualizado das opções iniciais |
-| `launch.example.ini` | Exemplo de entrada; não substitui seu launch.ini inteiro |
-| `INSTALL-DASHLAUNCH.md` | Passo a passo de instalação e remoção |
+| `XenosBoost360.xex` | Resident DashLaunch plugin candidate |
+| `XenosBoost360.ini` | Included runtime settings; rebuilding preserves an existing local copy |
+| `XenosBoost360.example.ini` | Fresh defaults, including the optional temperature-query setting |
+| `launch.example.ini` | One plugin entry; never replace your complete launch.ini with it |
+| `INSTALL-DASHLAUNCH.md` | Installation, disabling and migration steps |
+| `README.md` | This quick start |
 
-Este pacote contém o plugin. A demonstração separada não está incluída aqui.
+The separate standalone demo is not included in this ZIP.
 
-## Instalação resumida
+## Quick start
 
-1. Guarde uma cópia do `launch.ini` usado no console.
-2. Copie o XEX e o INI para `Hdd:/XenosBoost360/`.
-3. No DashLaunch, abra **Plugins**, escolha um slot vazio e selecione `Hdd:/XenosBoost360/XenosBoost360.xex`.
-4. Salve o arquivo de configuração e reinicie o console.
-5. Confira se aparecem a mensagem de carregamento e a janela ao pressionar o botão Xbox. Esses comportamentos ainda precisam ser confirmados em teste real.
+1. Back up your console's existing `launch.ini`.
+2. Copy the resident XEX and INI to `Hdd:/XenosBoost360/`.
+3. Open DashLaunch → Plugins, choose an empty slot and select `Hdd:/XenosBoost360/XenosBoost360.xex`.
+4. Save the existing configuration and reboot when ready.
+5. Check the loading message and the dialog requested by the central Xbox button. These remain hardware tests, not confirmed behavior.
 
-O menu apenas guarda pedidos de melhoria nesta versão. Escolher Performance ou ligar AA não comprova que o jogo foi alterado.
+In the menu, **More / close → Settings scope** switches global/title editing and resets a title profile. **More / close → Diagnostics / report → Export report** writes `Hdd:/XenosBoost360/Report.txt`.
 
-## Guias completos
+AA/Performance/Quality selections save requests only. Cached names can be unknown. Temperature replies need comparison with a known-good console tool; set `[Diagnostics] ReadTemperatures=false` to disable queries.
 
-Os links abaixo abrem a documentação do projeto no GitHub:
+## Full documentation
 
-- [Apresentação do projeto](https://github.com/heltindev/XenosBoost360/blob/main/README.md)
-- [Instalação e remoção](https://github.com/heltindev/XenosBoost360/blob/main/docs/INSTALL-DASHLAUNCH.md)
-- [Entender as configurações](https://github.com/heltindev/XenosBoost360/blob/main/docs/CONFIGURATION.md)
-- [Coletar os registros de teste](https://github.com/heltindev/XenosBoost360/blob/main/docs/DIAGNOSTICS.md)
-- [Glossário](https://github.com/heltindev/XenosBoost360/blob/main/docs/GLOSSARIO.md)
+- [Project overview](https://github.com/heltindev/XenosBoost360/blob/main/README.md)
+- [Installation and removal](https://github.com/heltindev/XenosBoost360/blob/main/docs/INSTALL-DASHLAUNCH.md)
+- [Configuration](https://github.com/heltindev/XenosBoost360/blob/main/docs/CONFIGURATION.md)
+- [Logs and report export](https://github.com/heltindev/XenosBoost360/blob/main/docs/DIAGNOSTICS.md)
+- [Developer checklist](https://github.com/heltindev/XenosBoost360/blob/main/CHECKLIST.md)
+- [Glossary](https://github.com/heltindev/XenosBoost360/blob/main/docs/GLOSSARY.md)
 
-Para parar o trabalho de fundo, crie `Hdd:/XenosBoost360/XenosBoost360.disable`. Para retirar o plugin da memória, remova sua entrada no DashLaunch e reinicie. O guia de instalação explica também a migração do nome antigo XenosAA.
+`Hdd:/XenosBoost360/XenosBoost360.disable` requests worker shutdown. Remove the DashLaunch entry and reboot to unload the image; dynamic unload is unsupported. The installation guide covers migration from XenosAA.
