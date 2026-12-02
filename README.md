@@ -10,7 +10,7 @@ Experimental anti-aliasing research for real Xbox 360 RGH/JTAG hardware.
 - Automatic title diagnostics, including unsupported games; see [diagnostics](docs/DIAGNOSTICS.md).
 
 ## Status
-Research, portable settings and diagnostics cores, and an experimental title probe only. No working XEX, GPU injection or Guide integration has been validated. Do not install this repository as a DashLaunch plugin yet.
+A standalone GPU demo now compiles to XenosAA.xex with XDK 21256. Real hardware operation is unverified. No global GPU injection or Guide integration exists. Do not load the demo as a DashLaunch plugin.
 
 See [architecture](docs/ARCHITECTURE.md) and [roadmap](ROADMAP.md).
 
@@ -21,3 +21,7 @@ All source code, documentation and UI strings use English.
 
 ## License
 See LICENSE. Third-party dependencies retain their own licenses.
+
+## Standalone demo
+
+See [build and console test instructions](docs/DEMO.md). The demo renders a synthetic scene and a directional FXAA-style filter, not official FXAA 3.11. It does not alter other games.

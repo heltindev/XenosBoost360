@@ -16,3 +16,9 @@
 - [x] Run diagnostics tests (VS2010 x86) and compile-check Xbox title probe (Xbox SDK PowerPC; object only).
 - [ ] Integrate diagnostics worker, storage and real title lifecycle events on Xbox 360.
 - [ ] Connect verified renderer metrics and game metadata to diagnostics.
+
+- [x] Implement and compile standalone directional FXAA-style shader and Direct3D demo (XDK 21256).
+- [x] Build and inspect standalone XEX title module (not a plugin).
+- [x] Compile optional experimental native notification call in demo; hardware delivery unverified.
+- [ ] Validate demo on real console, including optional native notification ABI.
+- [ ] Validate submitted-frame count, memory query and local log storage on real console.
