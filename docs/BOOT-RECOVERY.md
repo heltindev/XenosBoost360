@@ -18,3 +18,5 @@ Install only one plugin in an empty loader slot, after the console boots normall
 After a single controlled boot, send Boot.log and Boot.previous.log if present. If the console freezes again, disable the plugin and send the last log; do not keep power cycling with the failing plugin enabled. Record the loader, console model/kernel and whether v1.1 normal or ExperimentalGuide had been installed.
 
 No successful hardware validation has been recorded.
+
+Local build evidence: source `3beb1f3285066b8cae7ec161546d9cf62a4e36b6`, eight portable suites passed, Retail/unencrypted DLL inspection passed, 69,632 bytes, SHA-256 `F38830CDF28B13C7F0EB30E3826DF51A319574C07FFCA99A27F4974785A2D775`.

@@ -277,5 +277,5 @@ Hardware matrix (all pending):
 
 - [x] Record owner report of severe v1.1 startup freezes; exact cause/variant unknown.
 - [x] Isolate default resident from unverified hooks, native UI, SMC, title/GPU probes and continuous polling; add bounded boot logging beside installed XEX.
-- [ ] Compile and inspect diagnostic resident; run desktop suites.
+- [x] Compile and inspect diagnostic resident at `3beb1f3`; all eight portable suites passed; Retail/unencrypted DLL 69,632 bytes; SHA-256 `F38830CDF28B13C7F0EB30E3826DF51A319574C07FFCA99A27F4974785A2D775`. No hardware execution verified.
 - [ ] Confirm console boots and capture Boot.log; restore features one at a time only after evidence.

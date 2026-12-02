@@ -6,7 +6,7 @@
 - Default resident now uses a minimal diagnostic worker, no Guide/XUI, notifications, SMC, XAM/title probes, GPU inspection, drive mounting or continuous polling.
 - Boot.log and Boot.previous.log in the existing Hdd1:/APLICATIVOS/XenosBoost360/ installation directory (Hdd/USB aliases also considered); bounded and flushed checkpoints, early debug output, best-effort exception codes.
 - Deferred disk access, limited storage retries, two timed checkpoints and worker exit. No INI required.
-- Hardware validation pending; see [recovery guide](docs/BOOT-RECOVERY.md). Only one XEX is distributed in this release.
+- Local PowerPC compilation and Retail/unencrypted DLL inspection passed; eight portable suites passed. XEX size reduced from 132 KiB to 68 KiB. Hardware validation pending; see [recovery guide](docs/BOOT-RECOVERY.md). Only one XEX is distributed in this release.
 
 
 ## v1.1 — Development update (2026-12-02)

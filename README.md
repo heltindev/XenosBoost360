@@ -8,7 +8,13 @@ The goal is to install once, use global defaults across different games, and app
 
 > 🚧 **Development build:** game anti-aliasing and FPS improvements are not implemented. The resident plugin, menus, settings, title metadata, temperature-query code and report exporter compile locally. No successful real-console validation has been recorded.
 
-## 🧩 What this build contains
+## v1.1.1 — current download
+
+[Download XenosBoost360.xex](https://github.com/heltindev/XenosBoost360/releases/latest/download/XenosBoost360.xex). Only the XEX is distributed. No INI is required.
+
+Install at `Hdd1:/APLICATIVOS/XenosBoost360/XenosBoost360.xex` (the loader may display Hdd: instead). Disable the old plugin first, confirm the console boots normally, preserve launch.ini, and keep a recovery method available before a controlled test. Send `Boot.log` and `Boot.previous.log` from the same folder after testing, if available. Eight desktop suites passed; the Retail DLL is 69,632 bytes (68 KiB), down from 135,168 bytes (132 KiB). No console boot success is claimed.
+
+## 🧩 Historical v1.1 research capabilities (disabled in v1.1.1)
 
 | Component | Current behavior | Validation |
 | --- | --- | --- |
@@ -26,7 +32,7 @@ The goal is to install once, use global defaults across different games, and app
 
 The [developer checklist](CHECKLIST.md) tracks **24/44 original tasks implemented in their stated local scope (54.5%)**. This counts tasks, not effort or production readiness. Additional global-UI/report/recovery work is tracked separately.
 
-## ▶️ What should happen after enabling the plugin?
+## ▶️ Historical v1.1 behavior (not enabled in v1.1.1)
 
 Expected behavior on the supported console, **still awaiting hardware validation**:
 
@@ -52,9 +58,9 @@ The normal build retains the Guide-triggered selector. The experimental build at
 
 This plugin does not run on a stock/locked console. Homebrew, emulators and original Xbox backward compatibility need separate validation.
 
-## 📦 Installation and files
+## 📦 Historical packages and installation (use the boot recovery guide for v1.1.1)
 
-See the [latest development release](https://github.com/heltindev/XenosBoost360/releases/latest) (release notes: [CHANGELOG.md](CHANGELOG.md)). Use the resident plugin, not the separate demo:
+For the current diagnostic-only XEX use the [latest release](https://github.com/heltindev/XenosBoost360/releases/latest) and [boot recovery guide](docs/BOOT-RECOVERY.md). The following describes the older research package; do not install it. Use the resident plugin, not the separate demo:
 
 | Generated output | Purpose |
 | --- | --- |
