@@ -1,8 +1,8 @@
 Microsoft Visual Studio Solution File, Format Version 11.00
 # Visual Studio 2010
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "XenosAA.Plugin", "vs2010\XenosAA.Plugin.vcxproj", "{A47BC79A-174F-4A9B-A60D-37A42891BC01}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "XenosBoost360.Plugin", "vs2010\XenosBoost360.Plugin.vcxproj", "{A47BC79A-174F-4A9B-A60D-37A42891BC01}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "XenosAA.Demo", "vs2010\XenosAA.Demo.vcxproj", "{A47BC79A-174F-4A9B-A60D-37A42891BC02}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "XenosBoost360.Demo", "vs2010\XenosBoost360.Demo.vcxproj", "{A47BC79A-174F-4A9B-A60D-37A42891BC02}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Documentation", "Documentation", "{A47BC79A-174F-4A9B-A60D-37A42891BC03}"
     ProjectSection(SolutionItems) = preProject
@@ -13,6 +13,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Documentation", "Documentat
         docs\VISUAL-STUDIO-2010.md = docs\VISUAL-STUDIO-2010.md
         docs\ARCHITECTURE.md = docs\ARCHITECTURE.md
         docs\RESEARCH.md = docs\RESEARCH.md
+        docs\PERFORMANCE-CHECKLIST.md = docs\PERFORMANCE-CHECKLIST.md
     EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Desktop tests and scripts", "Desktop tests and scripts", "{A47BC79A-174F-4A9B-A60D-37A42891BC04}"

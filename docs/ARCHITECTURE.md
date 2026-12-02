@@ -2,7 +2,7 @@
 
 ## User experience (proposed)
 
-Press the Xbox Guide button, navigate to Settings, then select XenosAA.
+Press the Xbox Guide button, navigate to Settings, then select XenosBoost360.
 The original Guide must remain functional; do not replace the entire Guide.
 
 - Anti-Aliasing: Off / On
@@ -26,9 +26,9 @@ Do not modify system notification permissions or patch fixed kernel addresses.
 If no supported UI context exists, log the event and skip the toast.
 
 Examples:
-- XenosAA: Anti-aliasing enabled
-- XenosAA: Anti-aliasing disabled
-- XenosAA: Unsupported game
+- XenosBoost360: Anti-aliasing enabled
+- XenosBoost360: Anti-aliasing disabled
+- XenosBoost360: Unsupported game
 
 ## Rendering and safety
 
@@ -48,4 +48,4 @@ Initial tests are offline on homebrew, then explicitly supported games.
 - https://github.com/SGCSam/XUIHelper
 - https://github.com/pookatv/XenonFPS
 
-These are references, not bundled dependencies or evidence that XenosAA works.
+These are references, not bundled dependencies or evidence that XenosBoost360 works.

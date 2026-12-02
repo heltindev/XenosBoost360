@@ -46,7 +46,7 @@ Acceptance: the exact supported title renders correctly with the plugin enabled 
 - [ ] Connect the existing texture filter to the verified game adapter.
 - [ ] Connect requested settings to renderer-confirmed state; show Active only after actual processed game work is confirmed.
 - [ ] Implement per-title enable/disable and Low/Medium/High parameters in the renderer.
-- [ ] Test existing in-game AA together with XenosAA; avoid excessive blur or redundant work.
+- [ ] Test existing in-game AA together with XenosBoost360; avoid excessive blur or redundant work.
 - [ ] Capture matched Off/On moving sequences containing wires, fences, foliage and oblique roads.
 - [ ] Measure actual game frame pacing, GPU work where available, memory, input latency and image quality.
 

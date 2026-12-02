@@ -1,8 +1,19 @@
-#ifndef XENOSAA_SETTINGS_H
-#define XENOSAA_SETTINGS_H
+#ifndef XENOSBOOST360_SETTINGS_H
+#define XENOSBOOST360_SETTINGS_H
 
-namespace xenosaa {
+namespace xenosboost360 {
 enum Quality { Low, Medium, High };
+// Saved intent only. No verified game adapter is shipped yet.
+enum GameProfile { OriginalProfile, PerformanceProfile, QualityProfile };
+inline const char* gameProfileName(GameProfile profile) {
+    return profile==PerformanceProfile?"Performance":profile==QualityProfile?"Quality":"Original";
+}
+inline const wchar_t* gameProfileLabel(GameProfile profile) {
+    return profile==PerformanceProfile?L"Performance":profile==QualityProfile?L"Quality":L"Original";
+}
+inline const char* gameProfileStatus(GameProfile profile) {
+    return profile==OriginalProfile?"unchanged":"unsupported";
+}
 enum Status { Disabled, Pending, Active, Unsupported };
 enum Event { NoEvent, EnabledToast, DisabledToast, UnsupportedToast };
 
@@ -12,8 +23,9 @@ struct Settings {
     Quality quality;
     bool openOnGuide;
     bool startupNotification;
+    GameProfile profile;
     Settings() : enabled(false), notifications(true), quality(Medium),
-                 openOnGuide(true), startupNotification(true) {}
+                 openOnGuide(true), startupNotification(true), profile(OriginalProfile) {}
 };
 
 // Single-owner state. Console adapter must serialize access.

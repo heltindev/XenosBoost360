@@ -1,6 +1,6 @@
 # DashLaunch, native UI and Guide research
 
-Research reviewed 2026-12-02. References establish implementation patterns, not evidence that XenosAA works on hardware.
+Research reviewed 2026-12-02. References establish implementation patterns, not evidence that XenosBoost360 works on hardware.
 
 | Primary source | Finding used |
 | --- | --- |
@@ -19,7 +19,7 @@ No SDK headers or binary assets are copied into this repository.
 ## Deliberate implementation choices
 
 The notification tutorial also describes a fixed-address permission patch.
-XenosAA does not use that patch: UI requests are dispatched into title context instead.
+XenosBoost360 does not use that patch: UI requests are dispatched into title context instead.
 It does not force global notification preferences on, replace the Guide, modify NAND or patch games.
 
 The implementation observes Guide-origin UI and requests a native modal.
@@ -28,3 +28,6 @@ Those need exact HUD resources, lifecycle work and hardware validation.
 
 Desktop tests check settings, logging and UI policy.
 They do not emulate an Xbox 360, prove DashLaunch loading or verify native UI delivery.
+
+Performance research and exact-build patch validation requirements are tracked in [PERFORMANCE-CHECKLIST.md](PERFORMANCE-CHECKLIST.md).
+External console/emulator patch projects are references only; their code and support claims are not imported.

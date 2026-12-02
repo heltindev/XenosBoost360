@@ -5,8 +5,8 @@ No SDK, runtime keys, generated XEX or third-party tool binaries are committed.
 
 ## Visual Studio 2010 solution
 
-Open XenosAA.sln and build Release | Xbox 360.
-XenosAA.Plugin and XenosAA.Demo are native Xbox 360 C++ projects, with automatic shader generation and separate intermediate directories.
+Open XenosBoost360.sln and build Release | Xbox 360.
+XenosBoost360.Plugin and XenosBoost360.Demo are native Xbox 360 C++ projects, with automatic shader generation and separate intermediate directories.
 They write the same original SDK output paths used below. Automatic console deployment is disabled.
 See [IDE setup](VISUAL-STUDIO-2010.md) and [contribution notes](../CONTRIBUTING.md).
 
@@ -46,11 +46,11 @@ The resident starts automatically when loaded by DashLaunch; no diagnostics.enab
 
 ## Output
 
-- Release/RGH/Demo/XenosAA.xex: standalone candidate; launch manually as an app.
-- Release/RGH/Demo/XenosAA.ini: defaults, copied only when missing so rebuilds preserve settings.
-- Release/RGH/Resident/XenosAA.xex: diagnostics-only system DLL candidate.
-- Release/RGH/Resident/XenosAA.ini: plugin defaults; existing runtime copies are preserved when rebuilding.
-- Release/RGH/Resident/XenosAA.example.ini: fresh example; runtime settings belong at Hdd:\XenosAA\XenosAA.ini.
-- Release/XenosAA-DashLaunch-Xbox360-test.zip: local plugin, INI, launch snippet and console installation instructions.
+- Release/RGH/Demo/XenosBoost360.xex: standalone candidate; launch manually as an app.
+- Release/RGH/Demo/XenosBoost360.ini: defaults, copied only when missing so rebuilds preserve settings.
+- Release/RGH/Resident/XenosBoost360.xex: diagnostics-only system DLL candidate.
+- Release/RGH/Resident/XenosBoost360.ini: plugin defaults; existing runtime copies are preserved when rebuilding.
+- Release/RGH/Resident/XenosBoost360.example.ini: fresh example; runtime settings belong at Hdd:\XenosBoost360\XenosBoost360.ini.
+- Release/XenosBoost360-DashLaunch-Xbox360-test.zip: local plugin, INI, launch snippet and console installation instructions.
 
 When ready to test, register the resident in an empty DashLaunch plugin slot as described in INSTALL-DASHLAUNCH.md. Hardware checks are still pending.

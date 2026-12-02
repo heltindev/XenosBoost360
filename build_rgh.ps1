@@ -11,8 +11,8 @@ if(!$SkipBuild) {
     & ./build_resident.ps1
 }
 $targets=@(
-    @{Source='Release\XenosAA.xex'; Destination='Release\RGH\Demo\XenosAA.xex'; Kind='Title Module'},
-    @{Source='Release\Resident\XenosAA.xex'; Destination='Release\RGH\Resident\XenosAA.xex'; Kind='DLL Module'}
+    @{Source='Release\XenosBoost360.xex'; Destination='Release\RGH\Demo\XenosBoost360.xex'; Kind='Title Module'},
+    @{Source='Release\Resident\XenosBoost360.xex'; Destination='Release\RGH\Resident\XenosBoost360.xex'; Kind='DLL Module'}
 )
 foreach($target in $targets) {
     if(!(Test-Path -LiteralPath $target.Source)){throw "Missing SDK output: $($target.Source)"}
@@ -28,13 +28,13 @@ foreach($target in $targets) {
     Write-Output ("Verified format: Retail, Unencrypted, "+$target.Kind+" -> "+$target.Destination)
 }
 # Never replace an existing user's runtime configuration when rebuilding.
-$demoConfig='Release\RGH\Demo\XenosAA.ini'
-if(!(Test-Path -LiteralPath $demoConfig)){Copy-Item -LiteralPath config/XenosAA.ini -Destination $demoConfig}
-$residentConfig='Release/RGH/Resident/XenosAA.ini'
-if(!(Test-Path -LiteralPath $residentConfig)){Copy-Item -LiteralPath config/XenosAA.plugin.ini -Destination $residentConfig}
-Copy-Item -LiteralPath config/XenosAA.plugin.ini -Destination Release/RGH/Resident/XenosAA.example.ini -Force
+$demoConfig='Release\RGH\Demo\XenosBoost360.ini'
+if(!(Test-Path -LiteralPath $demoConfig)){Copy-Item -LiteralPath config/XenosBoost360.ini -Destination $demoConfig}
+$residentConfig='Release/RGH/Resident/XenosBoost360.ini'
+if(!(Test-Path -LiteralPath $residentConfig)){Copy-Item -LiteralPath config/XenosBoost360.plugin.ini -Destination $residentConfig}
+Copy-Item -LiteralPath config/XenosBoost360.plugin.ini -Destination Release/RGH/Resident/XenosBoost360.example.ini -Force
 Copy-Item -LiteralPath config/launch.example.ini -Destination Release/RGH/Resident/launch.example.ini -Force
 Copy-Item -LiteralPath docs/INSTALL-DASHLAUNCH.md -Destination Release/RGH/Resident/INSTALL-DASHLAUNCH.md -Force
-Compress-Archive -Path Release/RGH/Resident/XenosAA.xex,Release/RGH/Resident/XenosAA.ini,Release/RGH/Resident/launch.example.ini,Release/RGH/Resident/INSTALL-DASHLAUNCH.md -DestinationPath Release/XenosAA-DashLaunch-Xbox360-test.zip -Force
+Compress-Archive -Path Release/RGH/Resident/XenosBoost360.xex,Release/RGH/Resident/XenosBoost360.ini,Release/RGH/Resident/launch.example.ini,Release/RGH/Resident/INSTALL-DASHLAUNCH.md -DestinationPath Release/XenosBoost360-DashLaunch-Xbox360-test.zip -Force
 Write-Output 'Format conversion is verified locally. Console loading and resident address compatibility remain untested.'
-Get-FileHash -Algorithm SHA256 -LiteralPath Release/RGH/Demo/XenosAA.xex,Release/RGH/Resident/XenosAA.xex | Format-List Path,Hash
+Get-FileHash -Algorithm SHA256 -LiteralPath Release/RGH/Demo/XenosBoost360.xex,Release/RGH/Resident/XenosBoost360.xex | Format-List Path,Hash

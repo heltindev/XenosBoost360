@@ -2,8 +2,15 @@
 #include <cassert>
 #include <cwchar>
 #include <cstdio>
-using namespace xenosaa;
+#include <cstring>
+using namespace xenosboost360;
 int main() {
+    Settings defaults;
+    assert(defaults.profile==OriginalProfile);
+    assert(strcmp(gameProfileStatus(OriginalProfile),"unchanged")==0);
+    assert(strcmp(gameProfileStatus(PerformanceProfile),"unsupported")==0);
+    assert(strcmp(gameProfileStatus(QualityProfile),"unsupported")==0);
+    assert(wcsstr(pluginToastText(LoadedToast),L"FPS patches unavailable")!=0);
     GuideGate gate;
     assert(!gate.observe(false,false,true));
     assert(gate.observe(true,false,true));

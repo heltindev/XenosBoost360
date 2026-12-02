@@ -8,10 +8,10 @@ Build and Retail/unencrypted format checks pass locally. Hardware operation rema
 
 DashLaunch calls the DLL entry point, which creates a low-priority system worker.
 The kernel ExCreateThread suspended flag is 0x1, not Win32 CREATE_SUSPENDED (0x4).
-The worker waits for initialization, verifies the target kernel and mounts a private global XAAHdd alias for the internal HDD.
+The worker waits for initialization, verifies the target kernel and mounts a private global XB360Hdd alias for the internal HDD.
 It never replaces the dashboard's Hdd mapping.
-It creates XenosAA and Titles folders on that HDD and creates default settings only when missing.
-There is no diagnostics.enable requirement. XenosAA.disable requests worker exit.
+It creates XenosBoost360 and Titles folders on that HDD and creates default settings only when missing.
+There is no diagnostics.enable requirement. XenosBoost360.disable requests worker exit.
 
 ## Native UI dispatch
 
@@ -31,20 +31,22 @@ The debounce latch survives the modal's temporary change of UI origin.
 This is not an embedded Guide XUI row and does not hook or alter existing Guide resources.
 Stacking, routing and visible delivery are untested; failed API calls are logged.
 
-The dialog saves the current Title ID's request and quality through the system worker.
+The overview opens Graphics / AA or Performance / FPS. The dialog saves the current Title ID's AA request, filter quality and requested Original / Performance / Quality profile through the system worker.
+The performance page also lists planned FPS/resolution/effect options. No game patch is applied; non-Original profiles remain unsupported.
 Only the worker accesses configuration/log files. Per-title snapshots fall back to global settings.
 
 ## Diagnostics
 
 Title ID polling: 100 ms; heartbeat and metadata: approximately five seconds.
 Metadata: execution media ID/raw version/base version, output resolution and available physical memory.
+Titles.log includes requested_profile, performance_state (unchanged/unsupported) and game_fps=unknown.
 Output resolution is not internal game resolution. Actual game FPS, GPU cost, game names, temperatures and crash dumps are unavailable.
 
-Hdd:/XenosAA contains:
+Hdd:/XenosBoost360 contains:
 - Plugin.log / Plugin.previous.log: startup, Guide detection, UI failures and notification requests.
-- XenosAA.log / XenosAA.previous.log: structured session and state events.
+- XenosBoost360.log / XenosBoost360.previous.log: structured session and state events.
 - Titles.log / Titles.previous.log: title metadata and requested settings.
-- XenosAA.ini and optional Titles/XXXXXXXX.ini profiles.
+- XenosBoost360.ini and optional Titles/XXXXXXXX.ini profiles.
 
 Each log stream rotates at 1 MiB. No network transmission.
 

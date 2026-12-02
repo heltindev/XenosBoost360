@@ -3,6 +3,25 @@
 The detailed, counted source of truth is [CHECKLIST.md](CHECKLIST.md): 22/44 tasks implemented (50%) in their stated scope.
 Compiled does not mean console-validated or game-compatible.
 
+XenosBoost360 expands the original AA project to image quality and real game performance.
+The original 44-task count below stays separate from the expanded performance backlog.
+
+## Real FPS and performance
+
+See [PERFORMANCE-CHECKLIST.md](docs/PERFORMANCE-CHECKLIST.md) for exact dependencies and acceptance criteria.
+
+- [x] Rebrand project/plugin, build outputs, configuration and native UI as XenosBoost360.
+- [x] Add a Performance / FPS native page and validated per-title Original / Performance / Quality requests.
+- [ ] Measure actual game FPS and frame times on hardware.
+- [ ] Add exact-build/TU verification, expected-byte checks and reversible per-game patch lifecycle.
+- [ ] Implement supported FPS-cap/frame-pacing patches, validating simulation speed and audio/input behavior.
+- [ ] Implement lower internal resolution (for example 540p/480p) and reduced shadows, native AA and motion blur where supported.
+- [ ] Apply measured Original / Performance / Quality presets with requested/applied reporting.
+- [ ] Research overclock feasibility separately; no automatic clock, SMC or NAND modifications.
+- [ ] Document measured stock-console output-mode/storage experiments as information, since DashLaunch cannot run there.
+
+The current profiles save preferences only. No frame interpolation or universal 60 FPS mode is promised.
+
 ## Implemented locally
 - [x] Portable requested/applied state model and diagnostics with desktop tests.
 - [x] Standalone shader, two-pass resolved-texture demo and separate resident diagnostics DLL.

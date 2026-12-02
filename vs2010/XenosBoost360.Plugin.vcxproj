@@ -5,8 +5,8 @@
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <ProjectGuid>{A47BC79A-174F-4A9B-A60D-37A42891BC01}</ProjectGuid>
-    <ProjectName>XenosAA.Plugin</ProjectName>
-    <RootNamespace>XenosAA</RootNamespace>
+    <ProjectName>XenosBoost360.Plugin</ProjectName>
+    <RootNamespace>XenosBoost360</RootNamespace>
     <Keyword>Win32Proj</Keyword>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
@@ -16,22 +16,22 @@
     <UseOfAtl>false</UseOfAtl>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
-  <ImportGroup Label="PropertySheets"><Import Project="XenosAA.Common.props" /></ImportGroup>
+  <ImportGroup Label="PropertySheets"><Import Project="XenosBoost360.Common.props" /></ImportGroup>
   <PropertyGroup>
-    <OutDir>$(XenosAARoot)Release\Resident\</OutDir>
-    <OutputFile>$(OutDir)XenosAA.pe</OutputFile>
-    <ImageXexOutput>$(OutDir)XenosAA.xex</ImageXexOutput>
-    <XenosAAImageBase Condition="'$(XenosAAImageBase)'==''">0x91C00000</XenosAAImageBase>
+    <OutDir>$(XenosBoost360Root)Release\Resident\</OutDir>
+    <OutputFile>$(OutDir)XenosBoost360.pe</OutputFile>
+    <ImageXexOutput>$(OutDir)XenosBoost360.xex</ImageXexOutput>
+    <XenosBoost360ImageBase Condition="'$(XenosBoost360ImageBase)'==''">0x91C00000</XenosBoost360ImageBase>
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile><BufferSecurityCheck>false</BufferSecurityCheck></ClCompile>
     <Link>
       <AdditionalDependencies>xapilib.lib;xboxkrnl.lib;libcmt.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <EntryPointSymbol>_DllMainCRTStartup</EntryPointSymbol>
-      <BaseAddress>$(XenosAAImageBase)</BaseAddress>
+      <BaseAddress>$(XenosBoost360ImageBase)</BaseAddress>
       <AdditionalOptions>/DLL /ALIGN:128,4096 %(AdditionalOptions)</AdditionalOptions>
     </Link>
-    <ImageXex><ConfigurationFile>$(XenosAARoot)config\resident.xml</ConfigurationFile></ImageXex>
+    <ImageXex><ConfigurationFile>$(XenosBoost360Root)config\resident.xml</ConfigurationFile></ImageXex>
   </ItemDefinitionGroup>
   <ItemGroup><ClCompile Include="..\src\resident.cpp" /></ItemGroup>
   <ItemGroup>
@@ -43,11 +43,11 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="..\config\resident.xml" />
-    <None Include="..\config\XenosAA.plugin.ini" />
+    <None Include="..\config\XenosBoost360.plugin.ini" />
     <None Include="..\config\launch.example.ini" />
     <None Include="..\docs\INSTALL-DASHLAUNCH.md" />
     <None Include="..\docs\RESIDENT.md" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
-  <Import Project="XenosAA.Build.targets" />
+  <Import Project="XenosBoost360.Build.targets" />
 </Project>

@@ -4,6 +4,12 @@ Updated 2026-12-02. **22/44 tasks implemented (50%)** by task count, not complex
 Checked means implemented and locally tested or compiled in the stated scope.
 No console test has been performed. Demo features do not imply game support.
 
+Project name: **XenosBoost360** (formerly XenosAA), covering image quality and real FPS.
+See the [performance implementation checklist](docs/PERFORMANCE-CHECKLIST.md) for the added scope:
+FPS-cap/frame-pacing patches, lower internal resolution, reduced shadows/native AA/motion blur, measured presets, separate overclock research and stock-console notes.
+The native Performance / FPS page and per-title profile preferences are implemented; game optimizations are pending.
+This expanded scope is not included in the historical 22/44 AA foundation count.
+
 For distant textures, foliage, thin wires and additional AA techniques, see the [image-quality implementation checklist](docs/IMAGE-QUALITY-CHECKLIST.md).
 That expanded backlog covers game integration, mipmaps/AF, SMAA 1x/T2x, alpha coverage, SSAA and optional DoF. It is not counted in the 44-task percentage; those new effects are not implemented in the resident plugin.
 
@@ -29,7 +35,7 @@ That expanded backlog covers game integration, mipmaps/AF, SMAA 1x/T2x, alpha co
 ## Interface and notifications (4/7)
 - [x] Native XShowMessageBoxUI configuration dialog in the demo.
 - [x] Native notification code: demo Off by default; resident loading toast automatic and On by default, dispatched on a title thread. Delivery untested.
-- [ ] Add XenosAA to the Xbox Guide.
+- [ ] Add XenosBoost360 to the Xbox Guide.
 - [ ] Toggle AA during other games.
 - [x] Automatic save/load of demo settings, validation, temporary-file replacement and last-known-good backup recovery.
 - [ ] Validate native notification ABI, eligible thread and visible delivery on hardware.
@@ -64,7 +70,7 @@ That expanded backlog covers game integration, mipmaps/AF, SMAA 1x/T2x, alpha co
 ## Evidence and next steps
 
 Run `./validate.ps1` for desktop tests, both SDK builds, separate Retail-format conversion and format inspections.
-Report: `build/validation.txt`; generated executables: `Release/RGH/Demo/XenosAA.xex` and `Release/RGH/Resident/XenosAA.xex`.
+Report: `build/validation.txt`; generated executables: `Release/RGH/Demo/XenosBoost360.xex` and `Release/RGH/Resident/XenosBoost360.xex`.
 
 1. When ready to test on the real Xbox 360, follow docs/INSTALL-DASHLAUNCH.md for the resident test package. Verify startup notification, Guide-triggered modal, per-title saves and logs.
 2. Verify resident image base coexistence, HDD mapping and title-thread lifecycle; also launch the standalone demo manually to compare AA Off/On and benchmark results.

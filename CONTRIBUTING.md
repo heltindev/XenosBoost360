@@ -1,7 +1,7 @@
-# Continuing XenosAA development
+# Continuing XenosBoost360 development
 
-XenosAA targets a **real Xbox 360 RGH/JTAG console with DashLaunch**, currently kernel 2.0.17559.0.
-Start by opening **XenosAA.sln in Visual Studio 2010**, selecting **Release | Xbox 360** and building the solution.
+XenosBoost360 targets a **real Xbox 360 RGH/JTAG console with DashLaunch**, currently kernel 2.0.17559.0.
+Start by opening **XenosBoost360.sln in Visual Studio 2010**, selecting **Release | Xbox 360** and building the solution.
 See [IDE setup and output paths](docs/VISUAL-STUDIO-2010.md).
 
 ## Code map
@@ -10,7 +10,7 @@ See [IDE setup and output paths](docs/VISUAL-STUDIO-2010.md).
 | --- | --- | --- |
 | Resident plugin | src/resident.cpp, config/resident.xml | DashLaunch auto-start, title diagnostics, native UI dispatch |
 | State and UI policy | src/settings.h, src/plugin_policy.h | Requested versus confirmed AA state, Guide debounce, toast selection |
-| Configuration | src/configuration.h, config/XenosAA.plugin.ini | Global/per-title snapshots, validation and recovery |
+| Configuration | src/configuration.h, config/XenosBoost360.plugin.ini | Global/per-title snapshots, validation and recovery |
 | Diagnostics | src/diagnostics.h | Structured session/state logs and bounded rotation |
 | Standalone graphics | src/demo.cpp, src/demo.hlsl, src/fxaa_texture.hlsl, src/quality.h | Synthetic-scene GPU demo, quality profiles and submission benchmark |
 | Desktop checks | tests/, test.ps1 | Portable logic only |

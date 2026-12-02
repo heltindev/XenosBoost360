@@ -1,7 +1,7 @@
 // Experimental Xbox 360 adapter; compile-only until tested on real hardware.
 #include <xtl.h>
 #include "diagnostics.h"
-namespace xenosaa {
+namespace xenosboost360 {
 typedef DWORD (WINAPI *CurrentTitleIdFn)();
 static CurrentTitleIdFn resolveTitleId() {
     HMODULE xam = GetModuleHandleA("xam.xex");

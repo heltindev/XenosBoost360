@@ -13,12 +13,13 @@ The resident has no game renderer: requested AA On reports Unsupported, Off repo
 Zero frames/window and GPU cost -1 mean unavailable, not a measured zero.
 
 Titles.log additionally records media ID, raw execution version/base version, available physical RAM and output size.
+It also records requested_profile and performance_state: Original is unchanged; Performance/Quality are unsupported. game_fps=unknown is explicit; no FPS increase is inferred from saving a profile.
 Raw versions do not identify a verified Title Update number.
 Output size is not internal render resolution.
 Game names, real game FPS, GPU cost, temperatures and crash dumps remain unavailable.
 
-Paths under Hdd:/XenosAA:
-- XenosAA.log / XenosAA.previous.log
+Paths under Hdd:/XenosBoost360:
+- XenosBoost360.log / XenosBoost360.previous.log
 - Titles.log / Titles.previous.log
 - Plugin.log / Plugin.previous.log
 
@@ -28,7 +29,7 @@ An abrupt freeze may interrupt writes; an incomplete session is not proof of a p
 
 The plugin automatically creates its internal-HDD folder and reads global/per-title configuration.
 No diagnostics.enable marker is needed.
-XenosAA.disable requests worker exit; restart requires removing the marker and rebooting.
+XenosBoost360.disable requests worker exit; restart requires removing the marker and rebooting.
 UI failures and native notification requests are written to Plugin.log; request logging does not prove visible delivery.
 
 See [resident design](RESIDENT.md), [installation](INSTALL-DASHLAUNCH.md) and [primary research](RESEARCH.md).

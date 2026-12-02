@@ -5,8 +5,8 @@
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <ProjectGuid>{A47BC79A-174F-4A9B-A60D-37A42891BC02}</ProjectGuid>
-    <ProjectName>XenosAA.Demo</ProjectName>
-    <RootNamespace>XenosAA</RootNamespace>
+    <ProjectName>XenosBoost360.Demo</ProjectName>
+    <RootNamespace>XenosBoost360</RootNamespace>
     <Keyword>Win32Proj</Keyword>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
@@ -16,12 +16,12 @@
     <UseOfAtl>false</UseOfAtl>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
-  <ImportGroup Label="PropertySheets"><Import Project="XenosAA.Common.props" /></ImportGroup>
+  <ImportGroup Label="PropertySheets"><Import Project="XenosBoost360.Common.props" /></ImportGroup>
   <PropertyGroup>
-    <OutDir>$(XenosAARoot)Release\</OutDir>
-    <OutputFile>$(OutDir)XenosAA.pe</OutputFile>
-    <ImageXexOutput>$(OutDir)XenosAA.xex</ImageXexOutput>
-    <XenosAABuildShaders>true</XenosAABuildShaders>
+    <OutDir>$(XenosBoost360Root)Release\</OutDir>
+    <OutputFile>$(OutDir)XenosBoost360.pe</OutputFile>
+    <ImageXexOutput>$(OutDir)XenosBoost360.xex</ImageXexOutput>
+    <XenosBoost360BuildShaders>true</XenosBoost360BuildShaders>
   </PropertyGroup>
   <ItemDefinitionGroup>
 
@@ -42,9 +42,9 @@
   <ItemGroup>
     <None Include="..\src\demo.hlsl" />
     <None Include="..\src\fxaa_texture.hlsl" />
-    <None Include="..\config\XenosAA.ini" />
+    <None Include="..\config\XenosBoost360.ini" />
     <None Include="..\docs\DEMO.md" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
-  <Import Project="XenosAA.Build.targets" />
+  <Import Project="XenosBoost360.Build.targets" />
 </Project>

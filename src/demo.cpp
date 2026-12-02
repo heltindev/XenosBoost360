@@ -14,25 +14,25 @@ static const Vertex quad[]={
     {-1,1,0,1,0,0},{1,1,0,1,1,0},
     {-1,-1,0,1,0,1},{1,-1,0,1,1,1}
 };
-static const char* configPath="game:\\XenosAA.ini";
+static const char* configPath="game:\\XenosBoost360.ini";
 static void note(const char* s) {
-    FILE* f=fopen("game:\\XenosAA_demo.txt","ab+");if(!f)return;
+    FILE* f=fopen("game:\\XenosBoost360_demo.txt","ab+");if(!f)return;
     if(fseek(f,0,SEEK_END)!=0){fclose(f);return;}
     if(ftell(f)>=1024L*1024L) {
-        fclose(f);remove("game:\\XenosAA_demo.previous.txt");
-        if(rename("game:\\XenosAA_demo.txt","game:\\XenosAA_demo.previous.txt")!=0)return;
-        f=fopen("game:\\XenosAA_demo.txt","ab");if(!f)return;
+        fclose(f);remove("game:\\XenosBoost360_demo.previous.txt");
+        if(rename("game:\\XenosBoost360_demo.txt","game:\\XenosBoost360_demo.previous.txt")!=0)return;
+        f=fopen("game:\\XenosBoost360_demo.txt","ab");if(!f)return;
     }
     fprintf(f,"tick_ms=%lu %s\n",GetTickCount(),s);fflush(f);fclose(f);
 }
-static void persist(const xenosaa::Settings& cfg) {
-    if(!xenosaa::saveConfiguration(configPath,cfg))note("ERROR: settings save failed; running with in-memory settings");
+static void persist(const xenosboost360::Settings& cfg) {
+    if(!xenosboost360::saveConfiguration(configPath,cfg))note("ERROR: settings save failed; running with in-memory settings");
 }
 typedef void (WINAPI *NotifyFn)(DWORD,DWORD,ULONGLONG,const wchar_t*,void*);
-static void toast(xenosaa::Event event) {
-    if(event==xenosaa::NoEvent)return;
-    const wchar_t* message=event==xenosaa::EnabledToast?L"XenosAA: Demo AA GPU work completed":
-        event==xenosaa::DisabledToast?L"XenosAA: Demo AA off":L"XenosAA: Demo filter unavailable";
+static void toast(xenosboost360::Event event) {
+    if(event==xenosboost360::NoEvent)return;
+    const wchar_t* message=event==xenosboost360::EnabledToast?L"XenosBoost360: Demo AA GPU work completed":
+        event==xenosboost360::DisabledToast?L"XenosBoost360: Demo AA off":L"XenosBoost360: Demo filter unavailable";
     HMODULE xam=GetModuleHandleA("xam.xex");
     NotifyFn fn=xam?reinterpret_cast<NotifyFn>(GetProcAddress(xam,reinterpret_cast<LPCSTR>(656))):0;
     if(fn){fn(0,0xFF,0,message,0);note("Native toast requested; delivery unverified");}
@@ -58,23 +58,23 @@ struct Benchmark {
             if(stage==4){stage=-1;note("BENCHMARK completed; user settings restored");}
         }
     }
-    xenosaa::Settings settings(const xenosaa::Settings& saved)const{
-        xenosaa::Settings s=saved;
-        if(running()){s.enabled=stage!=0;s.quality=stage==1?xenosaa::Low:stage==3?xenosaa::High:xenosaa::Medium;s.notifications=false;}
+    xenosboost360::Settings settings(const xenosboost360::Settings& saved)const{
+        xenosboost360::Settings s=saved;
+        if(running()){s.enabled=stage!=0;s.quality=stage==1?xenosboost360::Low:stage==3?xenosboost360::High:xenosboost360::Medium;s.notifications=false;}
         return s;
     }
 };
 int main() {
-    using namespace xenosaa;
+    using namespace xenosboost360;
     note("Demo starting. A: AA; Left/Right: quality; Y: native dialog; X: experimental toasts; Back: defaults; Start: benchmark; B: exit");
     Settings cfg;cfg.notifications=false;
     ConfigResult config=loadConfiguration(configPath,cfg);
     if(config==ConfigRecovered)note("Recovered last known good settings from .bak");
     else if(config==ConfigInvalid || config==ConfigIoError)note("Settings unavailable or invalid; using defaults");
     // An unfinished previous run causes an AA-off recovery start.
-    FILE* marker=fopen("game:\\XenosAA.running","rb");
+    FILE* marker=fopen("game:\\XenosBoost360.running","rb");
     if(marker){fclose(marker);cfg.enabled=false;note("Previous run did not close cleanly; AA disabled for recovery");}
-    marker=fopen("game:\\XenosAA.running","wb");
+    marker=fopen("game:\\XenosBoost360.running","wb");
     bool marked=marker!=0;if(marker){fputs("running\n",marker);fclose(marker);}
     IDirect3D9* d3d=Direct3DCreate9(D3D_SDK_VERSION);
     if(!d3d){note("Direct3DCreate9 failed");return 1;}
@@ -107,7 +107,7 @@ int main() {
     if(!canFilter)note("Filter resources unavailable; continuing with unfiltered scene");
     dev->SetVertexDeclaration(decl);dev->SetVertexShader(vs);
     dev->SetRenderState(D3DRS_ZENABLE,FALSE);dev->SetRenderState(D3DRS_CULLMODE,D3DCULL_NONE);
-    Diagnostics diag("game:\\XenosAA.log","game:\\XenosAA.previous.log");
+    Diagnostics diag("game:\\XenosBoost360.log","game:\\XenosBoost360.previous.log");
     bool logging=diag.boot(GetTickCount());
     if(!logging)note("Structured log unavailable");
     State state;state.request(cfg);
@@ -137,7 +137,7 @@ int main() {
                 swprintf(description,L"Demo only. Requested AA: %s. Quality: %s.\nLeft/Right: quality. X: experimental notifications. Back: defaults. Start: benchmark.\nRender target: %lux%lu. Settings save automatically.",
                     cfg.enabled?L"On":L"Off",cfg.quality==Low?L"Low":cfg.quality==High?L"High":L"Medium",width,height);
                 ZeroMemory(&dialog,sizeof(dialog));ZeroMemory(&result,sizeof(result));
-                DWORD rc=XShowMessageBoxUI(0,L"XenosAA Settings",description,3,choices,cfg.enabled?0:1,0,&result,&dialog);
+                DWORD rc=XShowMessageBoxUI(0,L"XenosBoost360 Settings",description,3,choices,cfg.enabled?0:1,0,&result,&dialog);
                 pending=rc==ERROR_IO_PENDING;
                 if(rc==ERROR_SUCCESS && result.dwButtonPressed<2){cfg.enabled=result.dwButtonPressed==0;changed=true;}
                 else if(!pending && rc!=ERROR_SUCCESS)note("Native settings dialog request failed");
@@ -203,6 +203,6 @@ int main() {
     for(int i=0;i<3;++i)if(completion[i].query)completion[i].query->Release();
     if(resolved)resolved->Release();if(filter)filter->Release();
     ps->Release();vs->Release();decl->Release();dev->Release();d3d->Release();
-    if(marked)remove("game:\\XenosAA.running");
+    if(marked)remove("game:\\XenosBoost360.running");
     note("Demo ended cleanly");return 0;
 }

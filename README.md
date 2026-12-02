@@ -1,21 +1,26 @@
-# XenosAA - Xbox 360 DashLaunch plugin
+# XenosBoost360 - Xbox 360 graphics and performance plugin
 
 **Native PowerPC plugin for a real Xbox 360 with RGH/JTAG and DashLaunch.**
 Current target: kernel **2.0.17559.0**, with an internal HDD for settings and logs.
 This is console software; desktop tests check portable logic and do not emulate an Xbox 360.
+XenosBoost360 (formerly XenosAA) aims to improve image quality and real FPS through verified per-game adapters.
+Repository: [heltindev/XenosBoost360](https://github.com/heltindev/XenosBoost360).
 
 ## Current status
 
 The resident system DLL compiles with XDK 21256 and is converted into a separate Retail, unencrypted DLL XEX.
 Its startup, native notification and Guide-triggered dialog code are implemented, but **have not been tested on a real Xbox 360**.
 **Game framebuffer AA and an embedded Guide menu entry are still missing.**
+**FPS-cap, internal-resolution and effect patches are planned; no game FPS gain is implemented or measured.**
 
 | Feature | Implemented behavior | Hardware status |
 | --- | --- | --- |
 | DashLaunch plugin | Resident DLL starts automatically after loading | Untested |
-| Native loading notification | Automatically requests "XenosAA plugin loaded. Game AA unavailable." | Untested |
-| Central Xbox/Guide button | Detects Guide opening and requests a native XenosAA modal | Untested; not a Guide XUI row |
+| Native loading notification | Automatically requests "XenosBoost360 loaded. Game AA/FPS patches unavailable." | Untested |
+| Central Xbox/Guide button | Detects Guide opening and requests a native XenosBoost360 modal | Untested; not a Guide XUI row |
 | Settings | AA request and Low/Medium/High quality saved by Title ID | Console I/O untested |
+| Performance / FPS menu | Original / Performance / Quality profile requests saved by Title ID; planned options listed | Compiled; console UI untested |
+| Real game FPS improvements | Per-game FPS-cap, internal-resolution, shadow, native-AA and motion-blur patches | Planned; no patches applied |
 | Diagnostics | Title ID, raw execution versions, uptime, output size and available RAM; rotating logs | Untested |
 | AA in games | No game render adapter exists; enabled requests report Unsupported | Not implemented |
 | Standalone GPU demo | Separate synthetic-scene AA demo and benchmark | Compiled; untested |
@@ -26,19 +31,19 @@ No game, NAND, existing Guide resource or notification permission patch is insta
 
 ## DashLaunch installation for testing
 
-Use **Release/RGH/Resident/XenosAA.xex**, not the standalone demo.
-The local test package is **Release/XenosAA-DashLaunch-Xbox360-test.zip**.
+Use **Release/RGH/Resident/XenosBoost360.xex**, not the standalone demo.
+The local test package is **Release/XenosBoost360-DashLaunch-Xbox360-test.zip**.
 It contains the plugin, default INI, a launch.ini snippet and installation instructions.
 
-1. Copy the resident XenosAA.xex and XenosAA.ini to **Hdd:/XenosAA/**.
-2. In DashLaunch > Plugins, select an empty slot and point it to **Hdd:/XenosAA/XenosAA.xex**.
+1. Copy the resident XenosBoost360.xex and XenosBoost360.ini to **Hdd:/XenosBoost360/**.
+2. In DashLaunch > Plugins, select an empty slot and point it to **Hdd:/XenosBoost360/XenosBoost360.xex**.
 3. Save your existing launch.ini, then reboot when ready to test.
 
 Example only, assuming plugin5 is empty:
 
 ```ini
 [Plugins]
-plugin5 = Hdd:\XenosAA\XenosAA.xex
+plugin5 = Hdd:\XenosBoost360\XenosBoost360.xex
 ```
 
 Do not replace an occupied slot or replace your whole launch.ini with this snippet.
@@ -59,22 +64,26 @@ Notifications=true
 [Plugin]
 OpenOnGuide=true
 StartupNotification=true
+
+[Performance]
+Profile=Original
 ```
 
 The loading toast starts automatically after a title becomes stable.
 With OpenOnGuide enabled, pressing the central Xbox button schedules the native configuration dialog.
-This is an automatic modal associated with Guide opening, not an embedded XenosAA item inside the original Guide.
+This is an automatic modal associated with Guide opening, not an embedded XenosBoost360 item inside the original Guide.
 The original Guide resources are unchanged; modal stacking and delivery need console testing.
 
-The dialog saves requests and quality for the current game.
+The overview opens Graphics / AA or Performance / FPS pages. The dialog saves AA requests, filter quality and the requested game profile for the current title.
+Performance / FPS also lists planned FPS, resolution and effect options. Original leaves game behavior unchanged; Performance and Quality store intent and currently report unsupported.
 Because no game render adapter exists, requesting AA On produces Unsupported and an explanatory native toast.
 Set OpenOnGuide=false to stop automatic dialogs.
-Create Hdd:/XenosAA/XenosAA.disable to stop the worker; remove its plugin entry and reboot to unload it.
+Create Hdd:/XenosBoost360/XenosBoost360.disable to stop the worker; remove its plugin entry and reboot to unload it.
 
 ## Development and validation
 
-Open **[XenosAA.sln](XenosAA.sln)** in **Visual Studio 2010** and select **Release | Xbox 360**.
-The solution contains native **XenosAA.Plugin** (DashLaunch DLL) and **XenosAA.Demo** (standalone title) projects, shared headers, shaders and configuration files.
+Open **[XenosBoost360.sln](XenosBoost360.sln)** in **Visual Studio 2010** and select **Release | Xbox 360**.
+The solution contains native **XenosBoost360.Plugin** (DashLaunch DLL) and **XenosBoost360.Demo** (standalone title) projects, shared headers, shaders and configuration files.
 Shader headers are generated automatically. No project paths depend on the original author's computer.
 See [VS2010 setup and build instructions](docs/VISUAL-STUDIO-2010.md) and [how to continue the project](CONTRIBUTING.md).
 
@@ -90,13 +99,21 @@ Report: build/validation.txt. These checks do not simulate console execution.
 
 | Output | Purpose |
 | --- | --- |
-| Release/RGH/Resident/XenosAA.xex | DashLaunch plugin test candidate |
-| Release/XenosAA-DashLaunch-Xbox360-test.zip | Local plugin test package |
-| Release/RGH/Demo/XenosAA.xex | Separate standalone graphics demonstration; never a DashLaunch plugin |
+| Release/RGH/Resident/XenosBoost360.xex | DashLaunch plugin test candidate |
+| Release/XenosBoost360-DashLaunch-Xbox360-test.zip | Local plugin test package |
+| Release/RGH/Demo/XenosBoost360.xex | Separate standalone graphics demonstration; never a DashLaunch plugin |
 
 See [build instructions](docs/BUILD.md), [research](docs/RESEARCH.md), [44-task checklist](CHECKLIST.md), [roadmap](ROADMAP.md),
 [configuration](docs/CONFIGURATION.md), [resident design](docs/RESIDENT.md) and [demo controls](docs/DEMO.md).
 For distant texture shimmer, foliage and thin wires, see the [image-quality implementation checklist](docs/IMAGE-QUALITY-CHECKLIST.md): it distinguishes final-image filters from title-specific AF, coverage, temporal and resolution work. These additional techniques remain planned.
+For real rendered frames, FPS-cap patches, lower internal resolution, reduced effects, overclock feasibility research and stock-console notes, see the [performance checklist](docs/PERFORMANCE-CHECKLIST.md). Overclock is separate research; the plugin changes no clocks or NAND.
+
+## Upgrading from XenosAA
+
+Use one resident plugin entry: replace its path with Hdd:/XenosBoost360/XenosBoost360.xex; do not load both versions.
+To preserve settings, copy Hdd:/XenosAA/XenosAA.ini to Hdd:/XenosBoost360/XenosBoost360.ini and copy the Titles folder (including backups).
+Old INI contents are accepted; an absent Performance/Profile defaults to Original. Copy an old disable marker to XenosBoost360/XenosBoost360.disable if the new worker must stay stopped.
+There is no automatic migration. Old build outputs are not renamed; use the newly built XenosBoost360 files.
 
 Source, documentation and console UI strings use English.
 

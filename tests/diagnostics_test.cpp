@@ -3,7 +3,7 @@
 #include <fstream>
 #include <sstream>
 #include <string>
-using namespace xenosaa;
+using namespace xenosboost360;
 static std::string read(const char* path) {
     std::ifstream f(path);
     std::ostringstream out; out << f.rdbuf(); return out.str();

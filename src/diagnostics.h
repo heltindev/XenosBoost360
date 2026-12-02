@@ -1,9 +1,9 @@
-#ifndef XENOSAA_DIAGNOSTICS_H
-#define XENOSAA_DIAGNOSTICS_H
+#ifndef XENOSBOOST360_DIAGNOSTICS_H
+#define XENOSBOOST360_DIAGNOSTICS_H
 #include <stdio.h>
 #include "settings.h"
 
-namespace xenosaa {
+namespace xenosboost360 {
 // Single worker owns this object. Never perform file I/O in the GPU hook.
 class Diagnostics {
     const char* path_;

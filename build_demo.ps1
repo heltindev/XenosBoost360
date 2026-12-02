@@ -14,6 +14,6 @@ Check
 Check
 & "$bin\cl.exe" /nologo /c /O2 /MT /D_XBOX /D_XBOX_VER=200 "/I$inc" /Fobuild/demo.obj src/demo.cpp
 Check
-& "$bin\link.exe" /nologo /MACHINE:PPCBE /SUBSYSTEM:XBOX /OUT:Release/XenosAA.xex "/LIBPATH:$lib" build/demo.obj d3d9.lib xapilib.lib xboxkrnl.lib libcMT.lib
+& "$bin\link.exe" /nologo /MACHINE:PPCBE /SUBSYSTEM:XBOX /OUT:Release/XenosBoost360.xex "/LIBPATH:$lib" build/demo.obj d3d9.lib xapilib.lib xboxkrnl.lib libcMT.lib
 Check
-Get-Item Release/XenosAA.xex | Select-Object FullName,Length
+Get-Item Release/XenosBoost360.xex | Select-Object FullName,Length

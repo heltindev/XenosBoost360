@@ -425,7 +425,7 @@ FodyWeavers.xsd
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
 
-# XenosAA local build and test outputs
+# XenosBoost360 local build and test outputs
 /build/
 /Release/
 /diagnostics_test.exe

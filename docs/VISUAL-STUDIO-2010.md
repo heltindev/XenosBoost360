@@ -1,6 +1,6 @@
 # Visual Studio 2010 development
 
-Open **XenosAA.sln** at the repository root.
+Open **XenosBoost360.sln** at the repository root.
 The solution contains real Xbox 360 C++ projects with native MSBuild/XDK tool integration.
 No source files are copied into a separate project tree: projects reference the same src/ files as the command-line scripts.
 
@@ -17,15 +17,15 @@ If Xbox 360 is missing from the configuration manager, install the XDK's VS2010 
 
 ## Build in the IDE
 
-1. Open XenosAA.sln.
+1. Open XenosBoost360.sln.
 2. Select **Release | Xbox 360**.
 3. Select **Build > Build Solution**, or **Rebuild Solution** for a full compile.
 4. Read the Build output pane for errors.
 
 | Project | Type | SDK output | Main source |
 | --- | --- | --- | --- |
-| XenosAA.Plugin | Resident system DLL for DashLaunch | Release/Resident/XenosAA.xex | src/resident.cpp |
-| XenosAA.Demo | Separate standalone title | Release/XenosAA.xex | src/demo.cpp |
+| XenosBoost360.Plugin | Resident system DLL for DashLaunch | Release/Resident/XenosBoost360.xex | src/resident.cpp |
+| XenosBoost360.Demo | Separate standalone title | Release/XenosBoost360.xex | src/demo.cpp |
 
 The plugin is listed first in the solution.
 Use Build for the resident DLL; F5 is not the workflow for launching a DashLaunch plugin.
@@ -43,7 +43,7 @@ No unsupported Debug/profile configuration is presented as working.
 From a VS2010 developer command prompt:
 
 ```bat
-msbuild XenosAA.sln /t:Rebuild /p:Configuration=Release /p:Platform="Xbox 360"
+msbuild XenosBoost360.sln /t:Rebuild /p:Configuration=Release /p:Platform="Xbox 360"
 ```
 
 Run this from the repository root. The projects also resolve paths correctly when built directly from another working directory.
@@ -65,17 +65,17 @@ A successful build is not a hardware test.
 
 ## Customizing the plugin image base
 
-XenosAA.Plugin exposes XenosAAImageBase (default 0x91C00000).
-Edit it in the project or pass /p:XenosAAImageBase=0x... to MSBuild.
+XenosBoost360.Plugin exposes XenosBoost360ImageBase (default 0x91C00000).
+Edit it in the project or pass /p:XenosBoost360ImageBase=0x... to MSBuild.
 The address must be checked against other console plugins; this is not automatic relocation validation.
 The command-line script has an equivalent -ImageBase parameter.
 
 ## Files in vs2010/
 
-- XenosAA.Plugin.vcxproj and XenosAA.Demo.vcxproj: native Xbox 360 projects.
+- XenosBoost360.Plugin.vcxproj and XenosBoost360.Demo.vcxproj: native Xbox 360 projects.
 - Matching .filters files: source, shared headers, shaders, configuration and documentation groups.
-- XenosAA.Common.props: shared compiler options and relative repository paths.
-- XenosAA.Build.targets: SDK checks, shader generation and output guidance.
+- XenosBoost360.Common.props: shared compiler options and relative repository paths.
+- XenosBoost360.Build.targets: SDK checks, shader generation and output guidance.
 
 The solution also exposes documentation, tests and build scripts as Solution Items.
 Run ./test.ps1 separately for the four portable desktop suites; they do not emulate Xbox hardware.

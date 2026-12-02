@@ -1,5 +1,5 @@
-#ifndef XENOSAA_CONFIGURATION_H
-#define XENOSAA_CONFIGURATION_H
+#ifndef XENOSBOOST360_CONFIGURATION_H
+#define XENOSBOOST360_CONFIGURATION_H
 #include <stdio.h>
 #include <string.h>
 #include <ctype.h>
@@ -14,7 +14,7 @@
 #include <windows.h>
 #endif
 
-namespace xenosaa {
+namespace xenosboost360 {
 enum ConfigResult { ConfigLoaded, ConfigRecovered, ConfigMissing, ConfigInvalid, ConfigIoError };
 namespace config_detail {
 inline char* trim(char* s) {
@@ -81,6 +81,12 @@ inline ConfigResult read(const char* path,Settings& result) {
                     bit=8;if(!boolean(value,next.openOnGuide))return ConfigInvalid;
                 } else if(equal(section,"Plugin") && equal(key,"StartupNotification")) {
                     bit=16;if(!boolean(value,next.startupNotification))return ConfigInvalid;
+                } else if(equal(section,"Performance") && equal(key,"Profile")) {
+                    bit=32;
+                    if(equal(value,"Original"))next.profile=OriginalProfile;
+                    else if(equal(value,"Performance"))next.profile=PerformanceProfile;
+                    else if(equal(value,"Quality"))next.profile=QualityProfile;
+                    else return ConfigInvalid;
                 }
                 if(bit && (seen&bit))return ConfigInvalid;
                 seen|=bit;
@@ -88,7 +94,7 @@ inline ConfigResult read(const char* path,Settings& result) {
         }
         if(!end)break;line=end+1;
     }
-    // Required v1 fields must be present; Plugin options are backward compatible.
+    // Required v1 fields must be present; Plugin/Performance options are optional.
     if((seen&7)!=7)return ConfigInvalid;
     result=next;return ConfigLoaded;
 }
@@ -103,9 +109,9 @@ inline bool write(const char* path,const Settings& value) {
     char temp[260];if(!suffix(path,".tmp",temp))return false;
     FILE* f=fopen(temp,"wb");if(!f)return false;
     const char* quality=value.quality==Low?"Low":value.quality==High?"High":"Medium";
-    int n=fprintf(f,"; XenosAA configuration\n[Graphics]\nEnabled=%s\nQuality=%s\n\n[Interface]\nNotifications=%s\n\n[Plugin]\nOpenOnGuide=%s\nStartupNotification=%s\n",
+    int n=fprintf(f,"; XenosBoost360 configuration\n[Graphics]\nEnabled=%s\nQuality=%s\n\n[Interface]\nNotifications=%s\n\n[Plugin]\nOpenOnGuide=%s\nStartupNotification=%s\n\n[Performance]\nProfile=%s\n",
         value.enabled?"true":"false",quality,value.notifications?"true":"false",
-        value.openOnGuide?"true":"false",value.startupNotification?"true":"false");
+        value.openOnGuide?"true":"false",value.startupNotification?"true":"false",gameProfileName(value.profile));
     bool ok=n>=0;if(fflush(f)!=0)ok=false;if(fclose(f)!=0)ok=false;
     if(!ok){remove(temp);return false;}
     Settings verified;
@@ -128,6 +134,7 @@ inline ConfigResult loadConfiguration(const char* path,Settings& value) {
 }
 inline bool saveConfiguration(const char* path,const Settings& value) {
     if(value.quality<Low || value.quality>High)return false;
+    if(value.profile<OriginalProfile || value.profile>QualityProfile)return false;
     char backup[260];if(!config_detail::suffix(path,".bak",backup))return false;
     Settings previous;
     ConfigResult result=config_detail::read(path,previous);
@@ -154,5 +161,5 @@ inline ConfigResult loadTitleConfiguration(const char* global,const char* titles
     if(result==ConfigLoaded || result==ConfigRecovered)value=specific;
     return result==ConfigMissing?base:result;
 }
-} // namespace xenosaa
+} // namespace xenosboost360
 #endif

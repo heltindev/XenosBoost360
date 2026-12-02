@@ -1,7 +1,7 @@
 #include "../src/settings.h"
 #include <cassert>
 #include <cstdio>
-using namespace xenosaa;
+using namespace xenosboost360;
 int main() {
     State s;
     assert(s.status() == Disabled);

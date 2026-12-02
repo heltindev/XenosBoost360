@@ -6,8 +6,8 @@ No hardware test has been performed.
 
 ## Build
 
-`./build_demo.ps1` builds the original SDK output at `Release/XenosAA.xex`.
-`./build_rgh.ps1` builds both targets and creates a separate candidate at `Release/RGH/Demo/XenosAA.xex`.
+`./build_demo.ps1` builds the original SDK output at `Release/XenosBoost360.xex`.
+`./build_rgh.ps1` builds both targets and creates a separate candidate at `Release/RGH/Demo/XenosBoost360.xex`.
 See [build tools](BUILD.md). Copy the complete Demo directory to an existing writable console folder, then launch its XEX manually.
 
 ## Controls
@@ -43,8 +43,8 @@ The demo owns its Direct3D device; restoring another game's GPU state is not imp
 ## Logs and benchmark
 
 Logs beside the launched XEX:
-- XenosAA.log and XenosAA.previous.log: structured events, 1 MiB rotation.
-- XenosAA_demo.txt and XenosAA_demo.previous.txt: details, settings, benchmark and errors, 1 MiB rotation.
+- XenosBoost360.log and XenosBoost360.previous.log: structured events, 1 MiB rotation.
+- XenosBoost360_demo.txt and XenosBoost360_demo.previous.txt: details, settings, benchmark and errors, 1 MiB rotation.
 
 Start runs Off, Low, Medium and High for eight seconds each: two seconds warmup plus six seconds measurement.
 Each BENCHMARK line records submitted frames, window duration and submitted frames/s.

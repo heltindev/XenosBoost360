@@ -1,7 +1,7 @@
-#ifndef XENOSAA_QUALITY_H
-#define XENOSAA_QUALITY_H
+#ifndef XENOSBOOST360_QUALITY_H
+#define XENOSBOOST360_QUALITY_H
 #include "settings.h"
-namespace xenosaa {
+namespace xenosboost360 {
 struct QualityParameters { float minimumContrast, relativeContrast, span, detailed; };
 inline QualityParameters qualityParameters(Quality quality) {
     QualityParameters p={0.0312f,0.125f,8.0f,1.0f};

@@ -1,7 +1,7 @@
-#ifndef XENOSAA_PLUGIN_POLICY_H
-#define XENOSAA_PLUGIN_POLICY_H
+#ifndef XENOSBOOST360_PLUGIN_POLICY_H
+#define XENOSBOOST360_PLUGIN_POLICY_H
 #include "settings.h"
-namespace xenosaa {
+namespace xenosboost360 {
 // One menu request per Guide opening. Native dialogs must not recursively reopen it.
 class GuideGate {
     bool latched_;
@@ -24,10 +24,10 @@ inline PluginToast stateToast(Event event) {
 }
 inline const wchar_t* pluginToastText(PluginToast toast) {
     switch(toast) {
-    case LoadedToast:return L"XenosAA plugin loaded. Game AA unavailable.";
-    case AaEnabledToast:return L"XenosAA: Anti-aliasing active";
-    case AaDisabledToast:return L"XenosAA: Anti-aliasing disabled";
-    case AaUnavailableToast:return L"XenosAA: AA requested, but this game is unsupported";
+    case LoadedToast:return L"XenosBoost360 loaded. Game AA/FPS patches unavailable.";
+    case AaEnabledToast:return L"XenosBoost360: Anti-aliasing active";
+    case AaDisabledToast:return L"XenosBoost360: Anti-aliasing disabled";
+    case AaUnavailableToast:return L"XenosBoost360: AA requested, but this game is unsupported";
     default:return L"";
     }
 }
