@@ -37,6 +37,11 @@ int main() {
     launch.reset(0x545408A7,true);assert(launch.pending());
     launch.attempted();launch.submitted();assert(!launch.pending());
     launch.reset(0x1234,true);launch.suppress();assert(!launch.pending());
+    assert(acceptMenuSelection(true,true,0,3));
+    assert(!acceptMenuSelection(false,true,0,3)); // B / cancellation
+    assert(!acceptMenuSelection(true,true,0xFFFFFFFF,3));
+    assert(!acceptMenuSelection(true,false,0,3));
+    assert(!acceptMenuSelection(true,true,3,3));
     GuideGate gate;
     assert(!gate.observe(false,false,true));
     assert(gate.observe(true,false,true));

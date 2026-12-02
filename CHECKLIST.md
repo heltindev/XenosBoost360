@@ -265,3 +265,10 @@ Hardware matrix (all pending):
 | Minecraft | Block edges and distant objects |
 | Forza Horizon | Cars, track edges and fences |
 | Far Cry 3 | Vegetation and scenery |
+
+## Automatic Guide host experiment (outside original 44 tasks)
+
+- [x] Source: optional experimental XAM message-filter host, Media focus discovery, native visual lookup, press forwarding and scene-destroy observation.
+- [x] Source: explicit A/B cancellation and stale-selection policy; hardware test matrix documented in docs/GUIDE-HARDWARE-TEST.md.
+- [ ] Compile both builds and run updated desktop suites.
+- [ ] Verify filter scope/semantics, automatic registration, A/B and coexistence on console (user testing deferred).

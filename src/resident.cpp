@@ -261,7 +261,7 @@ static UiJob job;static PVOID uiThread=0;
 static volatile DWORD activeEpoch=0;static DWORD jobEpoch=0;
 // The UI host owns the scene, layout and event delivery. Only the mailbox
 // crosses into the worker; never open a blocking dialog on the XUI thread.
-static volatile LONG guideBridgeReady=0,guideBridgeAttached=0,guidePressEpoch=0;
+static volatile LONG guideBridgeReady=0,guideBridgeAttached=0,guidePressEpoch=0,guideInputEnabled=0;
 #ifdef XENOSBOOST360_EXPERIMENTAL_GUIDE_BRIDGE
 #include "guide_media_bridge.h"
 #endif
@@ -328,15 +328,13 @@ static DWORD nativeUiBody() {
         buttons[1]=L"Performance / FPS";actions[1]=OpenPerformance;
         buttons[2]=L"More / close";actions[2]=OpenMore;
     }
-    MESSAGEBOX_RESULT result={0};XOVERLAPPED overlapped={0};
+    MESSAGEBOX_RESULT result={0};result.dwButtonPressed=0xFFFFFFFF;XOVERLAPPED overlapped={0};
     DWORD rc=XShowMessageBoxUI(XUSER_INDEX_ANY,L"XenosBoost360",message,buttonCount,buttons,defaultButton,XMB_NOICON,&result,&overlapped);
     if(rc==ERROR_IO_PENDING) {
         DWORD transferred=0;rc=XGetOverlappedResult(&overlapped,&transferred,TRUE);
     }
     job.result=rc;
-    if(rc==ERROR_SUCCESS && currentTitle()==job.title && activeEpoch==jobEpoch) {
-        if(result.dwButtonPressed<buttonCount)job.action=actions[result.dwButtonPressed];
-    }
+    if(xenosboost360::acceptMenuSelection(rc==ERROR_SUCCESS,currentTitle()==job.title && activeEpoch==jobEpoch,result.dwButtonPressed,buttonCount))job.action=actions[result.dwButtonPressed];
     return 0;
 }
 static DWORD WINAPI titleUi(LPVOID) {
@@ -404,6 +402,12 @@ static DWORD workerBody() {
     TitleInfo info;Temperatures temperatures;DWORD temperatureAt=0;bool haveTemperatureTick=false;
     TitleSession session;LaunchToastGate launchToast;
     InterlockedExchange(&guideBridgeReady,1);
+    bool autoHost=false;
+#ifdef XENOSBOOST360_EXPERIMENTAL_GUIDE_BRIDGE
+    char autoDisabled[128];sprintf(autoDisabled,"%s\\GuideAuto.disable",folder);
+    if(!exists(autoDisabled) && uiActive && guideInvoked)autoHost=guide_media::installAutoHost();
+    note(autoHost?"guide_auto_filter_installed":"guide_auto_filter_unavailable_or_disabled");
+#endif
     DWORD lastGuideFlags=0xFFFFFFFF;unsigned menuDispatchAttempts=0;
     while(!InterlockedCompareExchange(&stopRequested,0,0)) {
         if(exists(disablePath))break;
@@ -484,13 +488,19 @@ static DWORD workerBody() {
             lastGuideFlags=guideFlags;
         }
         bool guideOpen=guideFlags==7;
+        InterlockedExchange(&guideInputEnabled,cfg.openOnGuide && running && !uiThread?1:0);
+#ifdef XENOSBOOST360_EXPERIMENTAL_GUIDE_BRIDGE
+        LONG autoEvent=InterlockedExchange(&guide_media::autoStatus,0);
+        if(autoEvent)note("guide_auto_event",(DWORD)autoEvent);
+        if(autoEvent==-3){autoHost=false;note("guide_auto_filter_fault_fallback");}
+#endif
         const bool nativeAttached=InterlockedCompareExchange(&guideBridgeAttached,0,0)!=0;
         const DWORD pressedEpoch=(DWORD)InterlockedExchange(&guidePressEpoch,0);
         if(pressedEpoch && session.accepts(id,pressedEpoch) && cfg.openOnGuide && !uiThread) {
             menuPending=true;menuPage=OverviewPage;editGlobal=false;menuAt=now;menuDispatchAttempts=0;
             note("guide_media_native_press",id);
         }
-        if(gate.observe(guideOpen,uiThread!=0 || menuPending,cfg.openOnGuide && !nativeAttached)) {
+        if(gate.observe(guideOpen,uiThread!=0 || menuPending,cfg.openOnGuide && !nativeAttached && !autoHost)) {
             menuPending=true;menuPage=GuideEntryPage;editGlobal=false;menuAt=now;menuDispatchAttempts=0;
             note("guide_open_detected",id);inspectGuideEnvironment();
         }
@@ -536,6 +546,7 @@ static DWORD workerBody() {
         delay(100);
     }
     InterlockedExchange(&guideBridgeReady,0);
+    InterlockedExchange(&guideInputEnabled,0);
     InterlockedExchange(&guidePressEpoch,0);
     if(logging)log.finish(GetTickCount());
     note("plugin_worker_stopped");

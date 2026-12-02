@@ -55,6 +55,11 @@ public:
     void attempted(){if(attempts_<2)++attempts_;}
     void submitted(){pending_=false;}
 };
+// Native message-box result policy: a cancellation (including B), invalid
+// selection or stale title never dispatches an action or writes settings.
+inline bool acceptMenuSelection(bool success,bool sameSession,unsigned index,unsigned count) {
+    return success && sameSession && index<count;
+}
 enum PluginToast { NoPluginToast, LoadedToast, AaEnabledToast, AaDisabledToast, AaUnavailableToast, TitleLoadedToast };
 inline PluginToast stateToast(Event event) {
     return event==EnabledToast?AaEnabledToast:event==DisabledToast?AaDisabledToast:
