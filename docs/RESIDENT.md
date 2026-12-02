@@ -1,27 +1,58 @@
-# Resident diagnostics candidate
+# Xbox 360 DashLaunch resident plugin
 
-Build with `./build_resident.ps1` using a legally obtained Xbox 360 SDK. Output: `Release/Resident/XenosAA.xex`. This is a separate DLL image, not the standalone demo.
+This is a native PowerPC system DLL for a real Xbox 360 RGH/JTAG console.
+Target kernel: 2.0.17559.0. Current image base: 0x91C00000.
+Build and Retail/unencrypted format checks pass locally. Hardware operation remains unverified.
 
-## Verified locally
-- XDK 21256 compiler and linker succeeded.
-- SDK dumper identified DLL module (flags 0xA), 4 KB pages, image base 0x91C00000, file size 69632 bytes.
-- The XEX is encrypted SDK output. No retail conversion was performed; no xextool was found in the checked locations.
-- The texture shader and updated standalone demo also compiled.
+## Startup and storage
 
-## Do not install as a boot plugin yet
-This image has not been loaded on a real console. The base address is an experimental build choice, not checked against the user's other plugins. The resident worker is not designed for dynamic unload; its lifetime must be tested. Do not enable automatic loading until the format, address, storage mapping and worker lifecycle are verified. No NAND changes or game patches are implemented.
+DashLaunch calls the DLL entry point, which creates a low-priority system worker.
+The kernel ExCreateThread suspended flag is 0x1, not Win32 CREATE_SUSPENDED (0x4).
+The worker waits for initialization, verifies the target kernel and mounts a private global XAAHdd alias for the internal HDD.
+It never replaces the dashboard's Hdd mapping.
+It creates XenosAA and Titles folders on that HDD and creates default settings only when missing.
+There is no diagnostics.enable requirement. XenosAA.disable requests worker exit.
 
-The worker checks for `Hdd:\XenosAA\diagnostics.enable` and kernel 2.0.17559 before polling title IDs. Removing the marker requests worker exit. It requires an existing writable folder and HDD mount. The marker is an opt-in safeguard, not proof of safe loading.
+## Native UI dispatch
+
+XNotify* and the native message box run on short title-execution threads, not on the system worker.
+The worker waits for loader state 5 and a stable title before dispatch.
+Kernel thread objects remain referenced until signaled; a job's payload is never reused while its thread is running.
+The UI thread rechecks process type, loader state and Title ID.
+Results from cancelled/killed threads or changed titles are discarded.
+
+The automatic loading toast distinguishes plugin loading from AA activation.
+Game AA always reports Disabled or Unsupported because there is no renderer.
+An "AA active" toast can only be selected after a renderer confirms applied work in the shared state model.
+
+Guide detection uses runtime-resolved XamIsUIActive (748) and XamIsSysUiInvokedByXenonButton (746).
+With OpenOnGuide enabled, a Guide opening schedules a native XShowMessageBoxUI modal.
+The debounce latch survives the modal's temporary change of UI origin.
+This is not an embedded Guide XUI row and does not hook or alter existing Guide resources.
+Stacking, routing and visible delivery are untested; failed API calls are logged.
+
+The dialog saves the current Title ID's request and quality through the system worker.
+Only the worker accesses configuration/log files. Per-title snapshots fall back to global settings.
 
 ## Diagnostics
-The worker is designed to poll every 500 ms, log title changes, and write heartbeat and metadata approximately every five seconds. It records title ID, execution ID media/version/base version (raw values, not an inferred TU number), output width and height (not internal render resolution), available physical memory and uptime. A title may change before metadata becomes available; the worker checks ID consistency. Game names, temperatures, actual FPS, internal resolution, GPU timing and crash dumps are not implemented.
 
-Log destinations: XenosAA.log, XenosAA.previous.log, Titles.log, Titles.previous.log (1 MiB rotation per stream). No network transmission.
+Title ID polling: 100 ms; heartbeat and metadata: approximately five seconds.
+Metadata: execution media ID/raw version/base version, output resolution and available physical memory.
+Output resolution is not internal game resolution. Actual game FPS, GPU cost, game names, temperatures and crash dumps are unavailable.
 
-## References
-- https://github.com/bobber360/XPatch360 (system DLL build structure and title worker research)
-- https://github.com/xenia-project/xenia/blob/master/src/xenia/kernel/xam/xam_table.inc (title and execution ID ordinals)
-- https://github.com/xenia-project/xenia/blob/master/src/xenia/kernel/xboxkrnl/xboxkrnl_table.inc (kernel export ordinals)
-- https://github.com/SGCSam/XUIHelper (Guide resource research; no integration yet)
+Hdd:/XenosAA contains:
+- Plugin.log / Plugin.previous.log: startup, Guide detection, UI failures and notification requests.
+- XenosAA.log / XenosAA.previous.log: structured session and state events.
+- Titles.log / Titles.previous.log: title metadata and requested settings.
+- XenosAA.ini and optional Titles/XXXXXXXX.ini profiles.
 
-No binaries or SDK files are published.
+Each log stream rotates at 1 MiB. No network transmission.
+
+## Lifetime
+
+Boot-resident only; dynamic unload is unsupported, especially while a native UI job is active.
+A disable marker stops the worker but does not unload the image.
+Remove the DashLaunch entry and reboot for unloading.
+Base-address coexistence, global storage mapping, title switches, Guide routing, native notifications and long sessions still need console tests.
+
+See [installation](INSTALL-DASHLAUNCH.md), [research references](RESEARCH.md) and [configuration](CONFIGURATION.md).

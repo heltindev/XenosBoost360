@@ -1,45 +1,35 @@
-# Automatic title diagnostics
+# Automatic Xbox 360 title diagnostics
 
-The portable writer records all observed title IDs, including unknown or
-unsupported titles, regardless of whether anti-aliasing is enabled. No network
-access or profile identifiers are required.
+The DashLaunch resident worker records observed titles independently of AA availability.
+It is native console code, not a PC simulator. Hardware operation remains unverified.
 
-Proposed console paths (storage mount must be verified):
-- Hdd:\\XenosAA\\XenosAA.log
-- Hdd:\\XenosAA\\XenosAA.previous.log
+It polls at approximately 100 ms and writes metadata/heartbeat approximately every five seconds.
+Polling can miss a very short launch or restart of the same ID; loader running transitions are also observed for UI scheduling.
+Session timing is observed polling time, not a guaranteed exact game lifetime.
 
-The writer appends and flushes each event. At 1 MiB it rotates the current
-file into the previous file. No disk I/O takes place inside the GPU hook.
-A future worker should create the directory, verify storage and poll at
-250-1000 ms; heartbeats are emitted every five seconds. Polling cannot
-guarantee detection of titles that launch and exit between samples, or
-distinguish a restart of the same ID without an additional lifecycle event.
-If a write fails, the caller receives false; the renderer must continue
-unaffected and report the storage failure separately.
-
-Events: boot, title_observed, title_end, state_changed, heartbeat, error.
-Records include uptime in milliseconds, sequence, title ID, session duration,
-requested AA state, confirmed status, optional frame count and measurement
-window, optional GPU cost in microseconds, and numeric error code.
+Structured events: boot, title_observed, title_end, state_changed, heartbeat, error.
+Fields: uptime, sequence, Title ID, observed session duration, requested AA, confirmed status and optional render metrics.
+The resident has no game renderer: requested AA On reports Unsupported, Off reports Disabled.
 Zero frames/window and GPU cost -1 mean unavailable, not a measured zero.
-FPS can be calculated from frames / window when both are supplied by a
-validated renderer. A hard freeze may leave an incomplete final session;
-this does not capture a crash dump or prove the cause of a freeze.
-Never upload diagnostics automatically. Review logs before sharing.
 
-The Xbox title probe is an experimental adapter, not a running plugin.
-It resolves the community-documented XamGetCurrentTitleId ordinal 463
-at runtime only after an explicit kernel validation flag. ABI, storage
-mount, worker lifecycle, same-ID restarts, name/media-ID/title-update
-lookup and real console operation still require validation.
+Titles.log additionally records media ID, raw execution version/base version, available physical RAM and output size.
+Raw versions do not identify a verified Title Update number.
+Output size is not internal render resolution.
+Game names, real game FPS, GPU cost, temperatures and crash dumps remain unavailable.
 
-References:
-- https://github.com/FreshLabs-Interactive/XNotify-Tweaks
-- https://github.com/xenia-project/xenia/blob/master/src/xenia/kernel/xam/xam_table.inc
+Paths under Hdd:/XenosAA:
+- XenosAA.log / XenosAA.previous.log
+- Titles.log / Titles.previous.log
+- Plugin.log / Plugin.previous.log
 
-Desktop test (Visual Studio 2010 developer command prompt):
-`cl /EHsc tests/diagnostics_test.cpp && diagnostics_test.exe`
+Each stream rotates at 1 MiB. Writes are flushed and closed by the system worker.
+No file I/O occurs on UI title threads or a GPU hook. No network upload exists.
+An abrupt freeze may interrupt writes; an incomplete session is not proof of a particular cause.
 
-## Resident candidate
+The plugin automatically creates its internal-HDD folder and reads global/per-title configuration.
+No diagnostics.enable marker is needed.
+XenosAA.disable requests worker exit; restart requires removing the marker and rebooting.
+UI failures and native notification requests are written to Plugin.log; request logging does not prove visible delivery.
 
-`src/resident.cpp` now calls the title and execution ID exports from an experimental system worker, gated by a marker file and kernel 17559. It records output resolution, available physical memory and raw execution ID versions in a separate rotating Titles.log. It has no render adapter, so it records AA disabled and no actual FPS or GPU timing. See [resident status](RESIDENT.md). No real hardware operation has been verified.
+See [resident design](RESIDENT.md), [installation](INSTALL-DASHLAUNCH.md) and [primary research](RESEARCH.md).
+The desktop diagnostics suite runs through test.ps1; its counters are synthetic inputs, not console measurements.

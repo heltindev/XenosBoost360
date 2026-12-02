@@ -10,7 +10,10 @@ struct Settings {
     bool enabled;
     bool notifications;
     Quality quality;
-    Settings() : enabled(false), notifications(true), quality(Medium) {}
+    bool openOnGuide;
+    bool startupNotification;
+    Settings() : enabled(false), notifications(true), quality(Medium),
+                 openOnGuide(true), startupNotification(true) {}
 };
 
 // Single-owner state. Console adapter must serialize access.

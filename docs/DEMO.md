@@ -1,26 +1,55 @@
 # Standalone GPU experiment
 
 This is a title XEX, not a DLL plugin. Never configure it in DashLaunch.
-The Xbox SDK 21256 compiler built the vertex shader, pixel shader and PowerPC C++ code, and its XEX dumper recognized the result as a title module. No hardware test has been performed. The SDK output is encrypted; retail compatibility is not established.
+XDK compilation and Retail/unencrypted format inspections passed locally.
+No hardware test has been performed.
 
 ## Build
-From PowerShell, with the Xbox 360 SDK installed and XEDK defined:
-`./build_demo.ps1`
-Output: `Release/XenosAA.xex`. The SDK is not included. Generated shaders and executables remain local.
 
-## Offline console test
-Copy the XEX to a writable HDD folder using your normal homebrew file manager. Launch it as a standalone application, not as a boot plugin.
-- A: toggle the experimental FXAA-style filter on the synthetic scene.
-- B: exit the demo.
-- Y: open a native XShowMessageBoxUI settings dialog with Enable, Disable and Cancel. This is not an Xbox Guide menu entry.
-- X: opt in to an experimental native notification call; OFF by default. Test separately after the basic rendering test. This calls a community-documented undocumented export (xam ordinal 656); hardware ABI and delivery are not verified. No notification permission patches.
-- Compare the diagonal wires and fence in both states.
+`./build_demo.ps1` builds the original SDK output at `Release/XenosAA.xex`.
+`./build_rgh.ps1` builds both targets and creates a separate candidate at `Release/RGH/Demo/XenosAA.xex`.
+See [build tools](BUILD.md). Copy the complete Demo directory to an existing writable console folder, then launch its XEX manually.
 
-The demo requests a 1280x720 backbuffer and uses Direct3D on the Xenos GPU. The scene is rendered unfiltered; when AA is requested, a Direct3D Resolve copies it to a texture and a second GPU pass samples that texture using a directional luminance-edge filter. This is not an official FXAA 3.11 port. The GPU pipeline is compile-tested only. The frame count is submitted frames, not verified displayed frames; the GPU cost is unavailable. The diagnostic status reflects submitted filter state only in this demo, not proof of visible output. The title ID is unknown (zero) in the demo, not a detected game. A separate experimental title probe exists but is not integrated into a resident worker.
+## Controls
 
-Logs are written beside the launched XEX (game: mount), if writable: XenosAA.log, XenosAA.previous.log, XenosAA_demo.txt. The latter contains initialization, toggles and periodic memory and frame counter output; it appends without rotation, unlike the structured logs. Copy logs manually after testing. A freeze may interrupt writes. The demo cannot capture other games or actual GPU timings, temperatures, title updates or crash dumps.
+| Button | Action |
+| --- | --- |
+| A | Request demo AA Off/On |
+| D-pad Left/Right | Cycle Low/Medium/High |
+| Y | Native demo settings dialog with Enable/Disable/Cancel and current quality |
+| X | Toggle experimental native notifications; Off by default |
+| Back | Restore defaults and save |
+| Start | Run the 32-second Off/Low/Medium/High benchmark |
+| B | Exit, or cancel an active benchmark and exit |
 
-## Build verification
-XDK compiler and linker succeeded, shader compiler succeeded, XEX dumper confirmed a title module. Local output size 331776 bytes. No release or binary published.
+Changed settings save automatically beside the XEX. See [configuration and recovery](CONFIGURATION.md).
+During the benchmark, user settings remain saved and are restored afterward; only B is active.
+Native notifications use the optional community-documented xam ordinal 656. ABI and delivery still require a separate console test.
+The dialog is not a Guide entry.
 
-References: https://github.com/ClementDreptin/ModdingResources/blob/main/GettingStarted/getting-started.md (native notification ABI), https://github.com/xeghosted/xex-wine-build (XDK linker output).
+## Rendering and confirmation
+
+The scene is rendered unfiltered. Requested AA copies the target through Resolve into a texture, then draws a second GPU pass.
+Low uses stricter contrast thresholds and two directional samples; Medium/High use a wider span and four directional samples.
+All qualities use the same original directional AA implementation, not NVIDIA FXAA 3.11.
+Shader constants and texture allocation follow the demo target size, capped at 1280x720 to avoid an unverified full-HD eDRAM tiling path.
+The log distinguishes render-target size from output size.
+
+Nonblocking GPU event queries confirm that the submitted command sequence completed before reporting demo AA Active.
+They do not prove visible image quality, displayed frame counts or hardware compatibility.
+A resource/query failure bypasses the filter. A completion timeout is not a complete GPU hang recovery mechanism.
+The demo owns its Direct3D device; restoring another game's GPU state is not implemented.
+
+## Logs and benchmark
+
+Logs beside the launched XEX:
+- XenosAA.log and XenosAA.previous.log: structured events, 1 MiB rotation.
+- XenosAA_demo.txt and XenosAA_demo.previous.txt: details, settings, benchmark and errors, 1 MiB rotation.
+
+Start runs Off, Low, Medium and High for eight seconds each: two seconds warmup plus six seconds measurement.
+Each BENCHMARK line records submitted frames, window duration and submitted frames/s.
+These numbers include frame-loop and presentation work; they are not actual game FPS or isolated GPU timings.
+A filter failure invalidates the benchmark. Incomplete/cancelled runs must not be used as a full comparison.
+
+Compare wires and fences with A, test every quality, relaunch to check saved settings, open/close the native dialog, run a full benchmark, and collect logs.
+The demo cannot filter games, read game FPS/temperatures or capture crash dumps.

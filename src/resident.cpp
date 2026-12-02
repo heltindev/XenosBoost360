@@ -1,99 +1,243 @@
-// Experimental resident diagnostics module. No GPU hooks or Guide patches.
+// Xbox 360 DashLaunch system DLL. Native Guide-triggered dialog, not a Guide XUI row.
+// Game framebuffer processing is not implemented; never report game AA active.
 #include <xtl.h>
 #include <stdio.h>
+#include <string.h>
 #include "diagnostics.h"
+#include "configuration.h"
+#include "quality.h"
+#include "plugin_policy.h"
 
+struct ObjectString { USHORT length,maximum; PCHAR buffer; };
 extern "C" {
-DWORD XexGetModuleHandle(PCSTR name, PHANDLE handle);
-DWORD XexGetProcedureAddress(HANDLE module, DWORD ordinal, PVOID* address);
-DWORD ExCreateThread(PHANDLE handle, DWORD stack, LPDWORD id, PVOID startup,
-                     LPTHREAD_START_ROUTINE entry, LPVOID param, DWORD flags);
-VOID XapiThreadStartup(VOID (__cdecl* entry)(VOID*), VOID* param);
+DWORD XexGetModuleHandle(PCSTR name,PHANDLE handle);
+DWORD XexGetProcedureAddress(HANDLE module,DWORD ordinal,PVOID* address);
+DWORD ExCreateThread(PHANDLE handle,DWORD stack,LPDWORD id,PVOID startup,
+                     LPTHREAD_START_ROUTINE entry,LPVOID param,DWORD flags);
+VOID XapiThreadStartup(VOID (__cdecl* entry)(VOID*),VOID* param);
+LONG KeWaitForSingleObject(PVOID object,DWORD reason,DWORD mode,BOOLEAN alertable,PLARGE_INTEGER timeout);
+VOID ObDereferenceObject(PVOID object);
+UCHAR KeGetCurrentProcessType(VOID);
+LONG ObCreateSymbolicLink(ObjectString* link,ObjectString* device);
 }
-struct KernelVersion { WORD major, minor, build, qfe; };
-struct ExecutionId { DWORD media, version, base, title; BYTE tail[8]; };
+// ExCreateThread flags are kernel flags, not Win32 CREATE_SUSPENDED (0x4).
+static const DWORD ThreadSuspended=0x1,ThreadSystem=0x2,ThreadObject=0x80,ThreadTitle=0x100;
+struct KernelVersion { WORD major,minor,build,qfe; };
+struct ExecutionId { DWORD media,version,base,title; BYTE tail[8]; };
 typedef DWORD (*TitleFn)();
 typedef DWORD (*ExecutionFn)(ExecutionId**);
+typedef DWORD (*LoaderFn)();
+typedef BOOL (*BoolFn)();
+typedef VOID (WINAPI *NotifyFn)(DWORD,DWORD,ULONGLONG,const wchar_t*,void*);
 static volatile LONG stopRequested=0;
-static const char* logPath="Hdd:\\XenosAA\\XenosAA.log";
-static const char* oldPath="Hdd:\\XenosAA\\XenosAA.previous.log";
-static const char* metaPath="Hdd:\\XenosAA\\Titles.log";
-static const char* metaOld="Hdd:\\XenosAA\\Titles.previous.log";
+static TitleFn currentTitle=0;static LoaderFn loaderState=0;
+static BoolFn uiActive=0,guideInvoked=0;static NotifyFn queueNotify=0;
+static const char* folder="XAAHdd:\\XenosAA";
+static const char* settingsPath="XAAHdd:\\XenosAA\\XenosAA.ini";
+static const char* titlesPath="XAAHdd:\\XenosAA\\Titles";
+static const char* logPath="XAAHdd:\\XenosAA\\XenosAA.log";
+static const char* oldPath="XAAHdd:\\XenosAA\\XenosAA.previous.log";
+static const char* metaPath="XAAHdd:\\XenosAA\\Titles.log";
+static const char* metaOld="XAAHdd:\\XenosAA\\Titles.previous.log";
 static PVOID resolve(const char* name,DWORD ordinal) {
-    HANDLE module=0; PVOID p=0;
-    if(XexGetModuleHandle(name,&module)!=0 || !module) return 0;
-    if(XexGetProcedureAddress(module,ordinal,&p)!=0) return 0;
-    return p;
+    HANDLE module=0;PVOID p=0;
+    if(XexGetModuleHandle(name,&module)!=0 || !module)return 0;
+    return XexGetProcedureAddress(module,ordinal,&p)==0?p:0;
 }
 static bool supportedKernel() {
     const KernelVersion* k=(const KernelVersion*)resolve("xboxkrnl.exe",344);
-    return k && k->major==2 && k->minor==0 && k->build==17559;
+    return k && k->major==2 && k->minor==0 && k->build==17559 && k->qfe==0;
 }
-static bool optIn() {
-    FILE* f=fopen("Hdd:\\XenosAA\\diagnostics.enable","rb");
-    if(!f)return false; fclose(f);return true;
+static bool exists(const char* path) { FILE* f=fopen(path,"rb");if(!f)return false;fclose(f);return true; }
+static bool directory(const char* path) {
+    return CreateDirectoryA(path,0)!=FALSE || GetLastError()==ERROR_ALREADY_EXISTS;
 }
-// Rotation and flushing take place only on the system worker.
-static void metadata(DWORD id, const ExecutionId* e) {
-    FILE* f=fopen(metaPath,"ab+"); if(!f)return;
-    if(fseek(f,0,SEEK_END)!=0){fclose(f);return;}
-    long size=ftell(f);
-    if(size<0){fclose(f);return;}
-    if(size>=1024L*1024L){
-        fclose(f);remove(metaOld);
-        if(rename(metaPath,metaOld)!=0)return;
-        f=fopen(metaPath,"ab");if(!f)return;
+static bool mountStorage() {
+    // Private global drive alias; never overwrite another dashboard's Hdd mapping.
+    char linkName[]="\\System??\\XAAHdd:";
+    char deviceName[]="\\Device\\Harddisk0\\Partition1";
+    ObjectString link={(USHORT)strlen(linkName),(USHORT)sizeof(linkName),linkName};
+    ObjectString device={(USHORT)strlen(deviceName),(USHORT)sizeof(deviceName),deviceName};
+    if(ObCreateSymbolicLink(&link,&device)<0)return false;
+    for(int i=0;i<50 && !stopRequested;++i) {
+        if(directory(folder) && directory(titlesPath))return true;
+        Sleep(100);
     }
+    return false;
+}
+static FILE* rotating(const char* path,const char* previous) {
+    FILE* f=fopen(path,"ab+");if(!f)return 0;
+    if(fseek(f,0,SEEK_END)!=0){fclose(f);return 0;}
+    long size=ftell(f);if(size<0){fclose(f);return 0;}
+    if(size>=1024L*1024L) {
+        fclose(f);remove(previous);
+        if(rename(path,previous)!=0)return 0;
+        f=fopen(path,"ab");
+    }
+    return f;
+}
+static void note(const char* text,DWORD code=0) {
+    FILE* f=rotating("XAAHdd:\\XenosAA\\Plugin.log","XAAHdd:\\XenosAA\\Plugin.previous.log");
+    if(!f)return;
+    fprintf(f,"tick_ms=%lu event=%s code=%08lX\n",GetTickCount(),text,code);fflush(f);fclose(f);
+}
+static void metadata(DWORD id,const ExecutionId* e,const xenosaa::Settings& cfg,xenosaa::ConfigResult config) {
+    FILE* f=rotating(metaPath,metaOld);if(!f)return;
     MEMORYSTATUS mem={0};mem.dwLength=sizeof(mem);GlobalMemoryStatus(&mem);
     XVIDEO_MODE video={0};XGetVideoMode(&video);
-    fprintf(f,"tick_ms=%lu title_id=%08lX metadata=%s media_id=%08lX version=%08lX base_version=%08lX output_width=%lu output_height=%lu available_physical_bytes=%lu internal_resolution=unknown gpu_us=unknown cpu_temp=unknown gpu_temp=unknown name=unknown\n",
+    fprintf(f,"tick_ms=%lu title_id=%08lX metadata=%s media_id=%08lX version=%08lX base_version=%08lX output_width=%lu output_height=%lu available_physical_bytes=%lu internal_resolution=unknown gpu_us=unknown cpu_temp=unknown gpu_temp=unknown name=unknown requested_aa=%d quality=%s config_result=%d renderer=unavailable\n",
         GetTickCount(),id,e?"available":"unavailable",e?e->media:0,e?e->version:0,e?e->base:0,
-        video.dwDisplayWidth,video.dwDisplayHeight,(unsigned long)mem.dwAvailPhys);
+        video.dwDisplayWidth,video.dwDisplayHeight,(unsigned long)mem.dwAvailPhys,
+        cfg.enabled,xenosaa::qualityName(cfg.quality),static_cast<int>(config));
     fflush(f);fclose(f);
 }
-static bool readExecution(ExecutionFn fn,TitleFn title,DWORD id,ExecutionId& result) {
+static bool readExecution(ExecutionFn fn,DWORD id,ExecutionId& result) {
     if(!fn || !id)return false;
     __try {
-        ExecutionId* p=0;
-        if(fn(&p)!=0 || !p)return false;
-        result=*p;
-        return result.title==id && title()==id;
-    } __except(EXCEPTION_EXECUTE_HANDLER) { return false; }
+        ExecutionId* p=0;if(fn(&p)!=0 || !p)return false;result=*p;
+        return result.title==id && currentTitle()==id;
+    } __except(EXCEPTION_EXECUTE_HANDLER){return false;}
 }
-static DWORD WINAPI worker(LPVOID) {
-    // No storage creation at boot. Explicit test folder and opt-in marker required.
-    Sleep(1500);
-    if(!optIn() || !supportedKernel())return 0;
-    xenosaa::Diagnostics log(logPath,oldPath);
-    if(!log.boot(GetTickCount()))return 0;
-    TitleFn title=(TitleFn)resolve("xam.xex",463);
-    ExecutionFn exec=(ExecutionFn)resolve("xam.xex",640);
-    if(!title){log.error(GetTickCount(),0xE0010001);return 0;}
-    DWORD lastId=0, lastMeta=0; bool first=true;
-    while(!InterlockedCompareExchange(&stopRequested,0,0)){
-        if(!optIn())break;
-        DWORD now=GetTickCount(), id=title();
-        // No renderer exists in this module. Never report AA active.
-        if(!log.observe(now,id,false,xenosaa::Disabled))break;
-        if(first || id!=lastId || now-lastMeta>=5000){
-            ExecutionId e={0};
-            bool ok=readExecution(exec,title,id,e);
-            metadata(id,ok?&e:0);
-            first=false;lastId=id;lastMeta=now;
+enum UiKind { ToastJob,MenuJob };
+enum MenuAction { NoAction,ToggleRequest,NextQuality };
+struct UiJob {
+    UiKind kind;DWORD title; xenosaa::Settings cfg;
+    xenosaa::PluginToast toast;DWORD result;MenuAction action;
+};
+static UiJob job;static PVOID uiThread=0;
+static DWORD WINAPI titleUi(LPVOID) {
+    // This thread belongs to the title; no fixed-address notification permission patches.
+    if(KeGetCurrentProcessType()!=1 || loaderState()!=5 || currentTitle()!=job.title)return 0;
+    if(job.kind==ToastJob) {
+        if(queueNotify) {
+            queueNotify(0,XUSER_INDEX_ANY,XNOTIFY_SYSTEM,xenosaa::pluginToastText(job.toast),0);
+            job.result=ERROR_SUCCESS; // request submitted; visible delivery still unverified
         }
-        Sleep(500);
+        return 0;
     }
-    log.finish(GetTickCount());
+    wchar_t message[512];
+    swprintf(message,L"Xbox 360 DashLaunch plugin\nTitle ID: %08lX\nAA request: %s | Quality: %s\nActual game AA: UNAVAILABLE (no render adapter).\nChanges save to this title's profile.\nThis native dialog opens from the Guide; it is not a Guide menu row.",
+        job.title,job.cfg.enabled?L"On":L"Off",job.cfg.quality==xenosaa::Low?L"Low":job.cfg.quality==xenosaa::High?L"High":L"Medium");
+    LPCWSTR buttons[]={job.cfg.enabled?L"Request AA Off":L"Request AA On",L"Next quality",L"Close"};
+    MESSAGEBOX_RESULT result={0};XOVERLAPPED overlapped={0};
+    DWORD rc=XShowMessageBoxUI(XUSER_INDEX_ANY,L"XenosAA",message,3,buttons,2,XMB_NOICON,&result,&overlapped);
+    if(rc==ERROR_IO_PENDING) {
+        DWORD transferred=0;rc=XGetOverlappedResult(&overlapped,&transferred,TRUE);
+    }
+    job.result=rc;
+    if(rc==ERROR_SUCCESS && currentTitle()==job.title) {
+        if(result.dwButtonPressed==0)job.action=ToggleRequest;
+        else if(result.dwButtonPressed==1)job.action=NextQuality;
+    }
     return 0;
 }
-BOOL APIENTRY DllMain(HANDLE module,DWORD reason,LPVOID reserved) {
-    if(reason==DLL_PROCESS_ATTACH){
-        // System thread survives title switches. Experimental: no dynamic unload.
+static bool dispatch(UiKind kind,DWORD title,const xenosaa::Settings& cfg,xenosaa::PluginToast toast) {
+    if(uiThread || !loaderState || loaderState()!=5 || !title)return false;
+    job.kind=kind;job.title=title;job.cfg=cfg;job.toast=toast;
+    job.result=ERROR_CANCELLED;job.action=NoAction;
+    // Explicit title execution + referenced kernel object: valid across process handle-table changes.
+    DWORD rc=ExCreateThread((PHANDLE)&uiThread,0x10000,0,(PVOID)XapiThreadStartup,titleUi,0,ThreadTitle|ThreadObject);
+    if(rc!=0 || !uiThread){uiThread=0;note("ui_thread_create_failed",rc);return false;}
+    return true;
+}
+static bool jobFinished() {
+    if(!uiThread)return false;
+    LARGE_INTEGER timeout;timeout.QuadPart=0;
+    return KeWaitForSingleObject(uiThread,0,0,FALSE,&timeout)==0;
+}
+static bool different(const xenosaa::Settings& a,const xenosaa::Settings& b) {
+    return a.enabled!=b.enabled || a.quality!=b.quality || a.notifications!=b.notifications ||
+        a.openOnGuide!=b.openOnGuide || a.startupNotification!=b.startupNotification;
+}
+static DWORD WINAPI worker(LPVOID) {
+    using namespace xenosaa;
+    Sleep(1500);
+    if(stopRequested || !supportedKernel() || !mountStorage())return 0;
+    note("plugin_auto_start");
+    if(exists("XAAHdd:\\XenosAA\\XenosAA.disable")){note("disabled_by_marker");return 0;}
+    currentTitle=(TitleFn)resolve("xam.xex",463);
+    loaderState=(LoaderFn)resolve("xam.xex",1191);
+    uiActive=(BoolFn)resolve("xam.xex",748);
+    guideInvoked=(BoolFn)resolve("xam.xex",746);
+    queueNotify=(NotifyFn)resolve("xam.xex",656);
+    ExecutionFn exec=(ExecutionFn)resolve("xam.xex",640);
+    if(!currentTitle || !loaderState){note("required_export_missing");return 0;}
+    if(!uiActive || !guideInvoked)note("guide_detection_unavailable");
+    if(!queueNotify)note("native_notifications_unavailable");
+    Settings cfg;ConfigResult initial=loadConfiguration(settingsPath,cfg);
+    if(initial==ConfigMissing && !saveConfiguration(settingsPath,cfg))note("default_settings_save_failed");
+    Diagnostics log(logPath,oldPath);bool logging=log.boot(GetTickCount());
+    DWORD lastId=0,lastMeta=0,stableSince=GetTickCount(),menuAt=0;
+    bool first=true,wasRunning=false,refresh=true,menuPending=false,startupDue=true;
+    State state;Settings previous;GuideGate gate;
+    PluginToast toastDue=NoPluginToast;
+    while(!InterlockedCompareExchange(&stopRequested,0,0)) {
+        if(exists("XAAHdd:\\XenosAA\\XenosAA.disable"))break;
+        DWORD now=GetTickCount(),id=currentTitle();bool running=loaderState()==5 && id!=0;
+        if(jobFinished()) {
+            ObDereferenceObject(uiThread);uiThread=0;
+            if(job.result!=ERROR_SUCCESS)note("native_ui_cancelled_or_failed",job.result);
+            else if(job.kind==ToastJob)note("native_toast_requested",job.toast);
+            else if(job.title==id && job.action!=NoAction && running) {
+                Settings changed=job.cfg;
+                if(job.action==ToggleRequest)changed.enabled=!changed.enabled;
+                else changed.quality=static_cast<Quality>((changed.quality+1)%3);
+                char path[260];
+                if(titleConfigurationPath(titlesPath,id,path) && saveConfiguration(path,changed)) {
+                    note("title_settings_saved",id);refresh=true;menuPending=true;menuAt=now;
+                } else note("title_settings_save_failed",id);
+            }
+        }
+        if(first || id!=lastId || (running && !wasRunning)) {
+            stableSince=now;menuPending=false;gate.reset();refresh=true;
+            state=State();toastDue=NoPluginToast;
+        }
+        wasRunning=running;
+        if(first || refresh || id!=lastId || now-lastMeta>=5000) {
+            Settings next;ConfigResult config=loadTitleConfiguration(settingsPath,titlesPath,id,next);
+            ExecutionId e={0};bool ok=readExecution(exec,id,e);
+            if(currentTitle()!=id){Sleep(100);continue;}
+            cfg=next;
+            if(first || refresh || id!=lastId || different(cfg,previous))state.request(cfg);
+            previous=cfg;
+            metadata(id,ok?&e:0,cfg,config);
+            first=false;refresh=false;lastId=id;lastMeta=now;
+        }
+        // No game render adapter exists. Enabling a request must produce Unsupported.
+        PluginToast changedToast=stateToast(state.confirm(false,false));
+        if(changedToast!=NoPluginToast)toastDue=changedToast;
+        if(logging && !log.observe(now,id,cfg.enabled,state.status())){logging=false;note("diagnostics_write_failed");}
+        bool guideOpen=running && uiActive && guideInvoked && uiActive() && guideInvoked();
+        if(gate.observe(guideOpen,uiThread!=0,cfg.openOnGuide)) {
+            menuPending=true;menuAt=now;note("guide_open_detected",id);
+        }
+        if(!running){menuPending=false;Sleep(100);continue;}
+        // Do not dispatch into a title while it is still initializing.
+        if(!uiThread && now-stableSince>=1500) {
+            if(menuPending && cfg.openOnGuide && now-menuAt>=350) {
+                menuPending=false;
+                if(!dispatch(MenuJob,id,cfg,NoPluginToast))note("native_menu_dispatch_failed");
+            } else if(startupDue) {
+                if(!cfg.startupNotification || !cfg.notifications)startupDue=false;
+                else if(dispatch(ToastJob,id,cfg,LoadedToast))startupDue=false;
+            } else if(toastDue!=NoPluginToast) {
+                if(!cfg.notifications)toastDue=NoPluginToast;
+                else if(dispatch(ToastJob,id,cfg,toastDue))toastDue=NoPluginToast;
+            }
+        }
+        Sleep(100);
+    }
+    if(logging)log.finish(GetTickCount());
+    note("plugin_worker_stopped");
+    // Boot-resident lifetime only. Do not dynamically unload while a UI job runs.
+    return 0;
+}
+BOOL APIENTRY DllMain(HANDLE,DWORD reason,LPVOID) {
+    if(reason==DLL_PROCESS_ATTACH) {
         HANDLE thread=0;DWORD id=0;
-        DWORD rc=ExCreateThread(&thread,0x8000,&id,(PVOID)XapiThreadStartup,worker,0,0x2|CREATE_SUSPENDED);
+        DWORD rc=ExCreateThread(&thread,0x10000,&id,(PVOID)XapiThreadStartup,worker,0,ThreadSystem|ThreadSuspended);
         if(rc!=0 || !thread)return FALSE;
-        SetThreadPriority(thread,THREAD_PRIORITY_LOWEST);
-        ResumeThread(thread);CloseHandle(thread);
-    } else if(reason==DLL_PROCESS_DETACH) InterlockedExchange(&stopRequested,1);
+        SetThreadPriority(thread,THREAD_PRIORITY_LOWEST);ResumeThread(thread);CloseHandle(thread);
+    } else if(reason==DLL_PROCESS_DETACH)InterlockedExchange(&stopRequested,1);
     return TRUE;
 }

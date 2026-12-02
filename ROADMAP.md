@@ -1,32 +1,40 @@
 # Roadmap
 
-- [x] Define Guide settings and native notification requirements.
-- [x] Implement portable requested/applied state model.
-- [x] Run portable unit tests (Visual Studio 2010 x86; passed).
-- [ ] Build standalone Xbox 360 shader demo and validate A/B images on hardware.
-- [ ] Measure GPU cost and inspect resolve/presentation paths.
-- [ ] Implement a verified title-specific render adapter; default to bypass.
-- [ ] Verify Guide XUI lifecycle and add a non-destructive settings entry.
-- [ ] Verify native notification ABI and eligible UI thread on target kernel.
-- [ ] Implement persistent configuration and recovery.
-- [ ] Test game transitions, Guide reopening and coexistence with other plugins.
-- [ ] Validate offline on real hardware before releasing any XEX.
+The detailed, counted source of truth is [CHECKLIST.md](CHECKLIST.md): 22/44 tasks implemented (50%) in their stated scope.
+Compiled does not mean console-validated or game-compatible.
 
-- [x] Implement portable title diagnostics and bounded log rotation.
-- [x] Run diagnostics tests (VS2010 x86) and compile-check Xbox title probe (Xbox SDK PowerPC; object only).
-- [ ] Integrate diagnostics worker, storage and real title lifecycle events on Xbox 360.
-- [ ] Connect verified renderer metrics and game metadata to diagnostics.
+## Implemented locally
+- [x] Portable requested/applied state model and diagnostics with desktop tests.
+- [x] Standalone shader, two-pass resolved-texture demo and separate resident diagnostics DLL.
+- [x] Retail/unencrypted format conversion into separate outputs; Title/DLL inspection checks.
+- [x] Persistent demo configuration with validation, replacement, backup recovery and safe defaults.
+- [x] Global/per-title configuration loading in the resident worker; AA requests report Unsupported.
+- [x] Low/Medium/High texture-filter parameters and demo controller controls.
+- [x] Resolution-aware demo targets up to 720p; larger output modes use presentation scaling.
+- [x] Native demo notification experiment and native configuration dialog.
+- [x] DashLaunch resident auto-start, private HDD mapping and default configuration creation.
+- [x] Automatic native plugin loading toast dispatched through a title-execution thread.
+- [x] Guide-origin detection and automatic native settings modal; embedded Guide row remains pending.
+- [x] Native per-title request/quality editor, debounce tests and a local DashLaunch test package.
+- [x] Nonblocking demo GPU completion checks, filter bypass, interruption marker and bounded demo logs.
+- [x] Four-stage demo submission benchmark and one-command validation report.
 
-- [x] Implement and compile standalone directional FXAA-style shader and Direct3D demo (XDK 21256).
-- [x] Build and inspect standalone XEX title module (not a plugin).
-- [x] Compile optional experimental native notification call in demo; hardware delivery unverified.
-- [ ] Validate demo on real console, including optional native notification ABI.
-- [ ] Validate submitted-frame count, memory query and local log storage on real console.
+## P0: validate the console foundation
+- [ ] Run the Retail-format demo manually and collect A/B images and logs.
+- [ ] Verify resolve, event-query completion, settings save/relaunch and every quality level.
+- [ ] Verify resident base address, image loading, storage mount, thread lifetime and title transitions.
+- [ ] Capture a known title's framebuffer through an exact, verified render adapter.
+- [ ] Apply the filter while preserving GPU state; default to bypass for unknown combinations.
 
-- [x] Compile a distinct system DLL candidate with a gated title diagnostics worker (XDK 21256; encrypted SDK output only).
-- [x] Compile a texture-sampling directional AA filter and two-pass standalone Direct3D resolve path.
-- [x] Compile native XShowMessageBoxUI settings dialog in demo (Y button; not Guide integration).
-- [x] Compile resident execution ID, video output mode and memory telemetry queries; hardware unverified.
-- [ ] Verify resident image format conversion and base address compatibility, worker lifecycle and safe loading on hardware.
-- [ ] Validate actual resolve, native dialog and notification delivery on console.
-- [ ] Integrate game framebuffer and GPU timing; add Guide menu and verified title names and temperatures.
+## P1: interactive plugin and diagnostics
+- [ ] Add a non-destructive Xbox Guide XUI entry with verified lifecycle.
+- [ ] Validate native notification ABI/thread/delivery on the target kernel.
+- [ ] Integrate the implemented native per-title editor as an embedded Guide XUI page/entry.
+- [ ] Measure actual game frame pacing, isolated GPU cost and internal resolution.
+- [ ] Add verified game names, temperature readings and Title Update numbers.
+- [ ] Complete resident fault recovery and advanced crash diagnostics.
+
+## P2: compatibility and publication
+- [ ] Test the six-game matrix in the checklist, other plugins and prolonged sessions.
+- [ ] Optimize based on actual hardware measurements.
+- [ ] Release an Alpha only after console evidence is available.
