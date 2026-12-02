@@ -1,17 +1,19 @@
 # 🎮 XenosBoost360
 
-**One DashLaunch plugin for Xbox 360 image-quality and performance research.**
+**One resident homebrew plugin for Xbox 360 image-quality and performance research.**
 
 The goal is to install once, use global defaults across different games, and apply optional title-specific adjustments where supported. Forza Horizon is our main visual reference for clean edges and stable distant scenery.
 
-> 🚧 **Development build:** game anti-aliasing and FPS improvements are not implemented. The resident plugin, menus, settings, title metadata, temperature-query code and report exporter compile locally. No real-console test has been performed.
+> 🚧 **Development build:** game anti-aliasing and FPS improvements are not implemented. The resident plugin, menus, settings, title metadata, temperature-query code and report exporter compile locally. No successful real-console validation has been recorded.
 
 ## 🧩 What this build contains
 
 | Component | Current behavior | Validation |
 | --- | --- | --- |
 | Resident plugin | Starts a background worker when DashLaunch loads it | PowerPC build/format checks pass; hardware pending |
-| Native menu | Requests a settings dialog when the Xbox/Guide button opens system UI | Compiled; delivery/controller behavior unverified |
+| Native menu | Normal build: Guide-triggered selector; experimental build: automatic Media-tab XUI registration attempt with A/B handling | Compiled; visibility/controller behavior unverified |
+| Game launch notification | Requests one English native toast per observed non-system title session | Desktop policy tests pass; console delivery pending |
+| Storage | HDD-first, then existing writable USB aliases | Compiled; console storage behavior pending |
 | Global/title settings | Edit AA requests, quality, profile and notifications; reset a title to global defaults | Storage/scope logic tested on PC; console I/O pending |
 | Title metadata | Title ID, Media ID, raw versions; cached title name when XAM supplies a valid result | Parsing tested; native queries unverified |
 | Sensors | Read-only SMC CPU/GPU/eDRAM/chassis temperature query, at most once per 10 seconds | Decoder tested; readings need hardware comparison |
@@ -27,10 +29,10 @@ The [developer checklist](CHECKLIST.md) tracks **24/44 original tasks implemente
 Expected behavior on the supported console, **still awaiting hardware validation**:
 
 1. DashLaunch loads the **Resident** XEX. The worker waits briefly and checks kernel **2.0.17559.0**.
-2. It mounts the internal HDD, creates `Hdd:/XenosBoost360/` and `Titles/`, and creates default settings when missing. A `.disable` marker stops the worker.
+2. It selects an existing writable HDD or USB alias, creates `XenosBoost360/` and `Titles/`, and creates default settings when missing. A `.disable` marker stops the worker.
 3. Once a title is stable, it requests the native message **“XenosBoost360 loaded. Game AA/FPS patches unavailable.”**
 4. It records title/session information, output size, available RAM, cached names and valid temperature replies. Missing data remains unknown.
-5. Pressing the central Xbox/Guide button schedules the native settings dialog. Open **More / close → Settings scope** to edit global defaults or this title's complete profile.
+5. The normal build requests the native selector when opening Guide. The separate experimental build attempts to add a selectable Media row when that tab receives focus. Open **More / close → Settings scope** to edit global defaults or this title's complete profile.
 6. Open **More / close → Diagnostics / report → Export report** to save `Hdd:/XenosBoost360/Report.txt`. A successful export is shown in the dialog and logged.
 7. Selecting AA On, Performance or Quality saves a request. **It does not change game graphics, resolution or FPS.**
 
@@ -38,25 +40,26 @@ Expected behavior on the supported console, **still awaiting hardware validation
 
 **Console feedback (2026-12-02):** the user reports that XenosBoost360 does not appear in the Xbox Guide. The supplied photograph shows a visible `GodStix Tools: conectado` row in the Media blade, but no XenosBoost360 entry. Plugin loading and modal delivery remain unconfirmed. The desired behavior is a persistent, selectable native Guide row, not just an automatically opened modal. See [Guide visibility investigation](docs/GUIDE-VISIBILITY.md).
 
-The menu is currently a Guide-triggered native dialog, not an embedded row inside the original Guide. Unsupported kernels/storage failures can stop startup. Native UI, sensors and long sessions still need console testing.
+The normal build retains the Guide-triggered selector. The experimental build attempts to register a native Media entry using a chained XUI filter; native event delivery and actual visibility are not confirmed. Unsupported kernels/storage failures can stop startup. Native UI, sensors and long sessions still need console testing.
 
 ## 🖥️ Requirements
 
-- A real Xbox 360 with **RGH/JTAG and DashLaunch**.
+- A real Xbox 360 with **RGH/JTAG and DashLaunch**, or an already active Bad Update / ABadAvatar runtime with a compatible system-plugin loader (experimental target only).
 - Current kernel target: **2.0.17559.0**.
-- An internal HDD for settings, reports and logs.
+- An existing writable HDD or USB alias for settings, reports and logs.
 
 This plugin does not run on a stock/locked console. Homebrew, emulators and original Xbox backward compatibility need separate validation.
 
 ## 📦 Installation and files
 
-Download the [current v1.0 release](https://github.com/heltindev/XenosBoost360/releases/latest). Use the resident plugin, not the separate demo:
+See the [latest development release](https://github.com/heltindev/XenosBoost360/releases/latest) (v1.1 release notes: [CHANGELOG.md](CHANGELOG.md)). Use the resident plugin, not the separate demo:
 
 | Generated output | Purpose |
 | --- | --- |
 | `Release/RGH/Resident/XenosBoost360.xex` | DashLaunch plugin candidate |
 | `Release/XenosBoost360-DashLaunch-Xbox360-test.zip` | Local test package: plugin, settings, fresh example, launch snippet, quick start and installation guide |
 | `Release/RGH/Demo/XenosBoost360.xex` | Standalone demo; launch manually as an app |
+| `Release/RGH/ExperimentalGuide/XenosBoost360.xex` | Separate research-only native Media registration candidate; hardware validation pending |
 
 1. Back up your existing `launch.ini`.
 2. Copy the resident XEX and INI to `Hdd:/XenosBoost360/`.
@@ -129,7 +132,7 @@ Open [XenosBoost360.sln](XenosBoost360.sln) in Visual Studio 2010 with a legally
 ./validate.ps1 -XexTool C:/path/to/XexTool.exe
 ```
 
-This runs **six desktop suites**, compiles both PowerPC targets/shaders and checks separate Retail/unencrypted Title and DLL outputs. Report: `build/validation.txt`.
+This runs **seven desktop suites**, compiles both PowerPC targets/shaders and checks separate Retail/unencrypted Title and DLL outputs. Report: `build/validation.txt`.
 
 PC tests cover state/configuration, scoped storage, profile reset, session tokens, telemetry decoding, report limits and diagnostics. They do not emulate console execution or establish a compatible game renderer.
 
@@ -141,4 +144,4 @@ PC tests cover state/configuration, scoped storage, profile reset, session token
 
 All project documentation, comments and UI strings are maintained in **English**. The previous project name was XenosAA. See [LICENSE](LICENSE); third-party work retains its own license.
 
-Native Media bridge prototype: see [Guide visibility](docs/GUIDE-VISIBILITY.md). The source now contains host-callable native button creation and press routing; stock HUD integration is not yet installed.
+Native Media bridge experiment: see [Guide visibility](docs/GUIDE-VISIBILITY.md) and the [hardware test matrix](docs/GUIDE-HARDWARE-TEST.md). The automatic XUI filter, scene discovery and native press routing compile locally, but the stock Guide lifecycle and coexistence are not verified. The normal build does not install the filter. Keep recovery available and do not hot-unload the experimental DLL.

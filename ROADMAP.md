@@ -6,7 +6,7 @@ Compiled does not mean console-validated or game-compatible.
 XenosBoost360 expands the original AA project to image quality and real game performance.
 The original 44-task count below stays separate from the expanded performance backlog.
 
-The [v1.0 experimental public release](https://github.com/heltindev/XenosBoost360/releases/tag/v1.0) is published. The hardware-validated Alpha remains pending. See the [ordered future-feature implementation checklist](CHECKLIST.md#future-features--implementation-checklist) for dependencies, tasks and acceptance gates.
+The [v1.0 experimental public release](https://github.com/heltindev/XenosBoost360/releases/tag/v1.0) is published. The v1.1 development update adds game launch notifications, HDD/USB selection and an experimental automatic Guide adapter. See [CHANGELOG.md](CHANGELOG.md). The hardware-validated Alpha remains pending. See the [ordered future-feature implementation checklist](CHECKLIST.md#future-features--implementation-checklist) for dependencies, tasks and acceptance gates.
 
 ## Priority: one plugin across games
 
@@ -38,6 +38,9 @@ See [PERFORMANCE-CHECKLIST.md](docs/PERFORMANCE-CHECKLIST.md) for exact dependen
 The current profiles save preferences only. No frame interpolation or universal 60 FPS mode is promised.
 
 ## Implemented locally
+- [x] Game launch notification policy and HDD/USB storage selection; hardware validation pending.
+- [x] Experimental XUI Media scene discovery, layout, navigation guard and press routing; real registration and controller behavior pending.
+- [x] Correct XEX export container; both variants compiled and seven desktop test suites passed.
 - [x] Native cached title-name lookup and rate-limited read-only SMC temperature-query code, with desktop decoder tests.
 - [x] Bounded combined diagnostic report export, native report page, best-effort exception records and interrupted-session marker.
 - [x] Session-token validation for stale native UI results and a read-only VdSwap fingerprint probe; no presentation hook is installed.

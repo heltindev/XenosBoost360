@@ -1,6 +1,6 @@
 # 🎮 XenosBoost360 — read before testing
 
-Experimental package for Xbox 360 RGH/JTAG, DashLaunch, kernel 2.0.17559.0 and an internal HDD.
+Experimental package for Xbox 360 RGH/JTAG, DashLaunch, kernel 2.0.17559.0 and a writable HDD or USB alias. Temporary exploit runtimes are unverified targets only.
 
 > 🚧 Game AA and FPS patches are not implemented. This package tests loading, native dialogs, settings, metadata, sensor queries and report export. No real-console result has been confirmed.
 
@@ -15,7 +15,7 @@ Experimental package for Xbox 360 RGH/JTAG, DashLaunch, kernel 2.0.17559.0 and a
 | `INSTALL-DASHLAUNCH.md` | Installation, disabling and migration steps |
 | `README.md` | This quick start |
 
-The separate standalone demo is not included in this ZIP.
+The separate standalone demo is not included in this ZIP. The normal package does not install the experimental automatic XUI filter. A separately labeled experimental Guide package is for controlled hardware testing only; do not install both resident variants together.
 
 ## Quick start
 

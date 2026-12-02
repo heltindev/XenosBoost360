@@ -7,14 +7,14 @@ This is native PowerPC console code. The desktop tests only check portable logic
 ## Current capability
 
 The resident system DLL automatically starts its worker when DashLaunch loads it.
-It creates its own Hdd:/XenosBoost360 settings/log folder and does not require diagnostics.enable.
+It creates its own XenosBoost360 settings/log folder on the selected writable HDD or USB alias and does not require diagnostics.enable.
 After a title is running, it requests a native Xbox notification automatically.
-Default message: **XenosBoost360 loaded. Game AA/FPS patches unavailable.**
+Boot message: **XenosBoost360 loaded. Game AA/FPS patches unavailable.** A separate native toast is requested once per observed non-system title session: **XenosBoost360 activated for this title. Game AA/FPS patches unavailable.**
 
 With OpenOnGuide=true, the worker detects system UI opened by the central Xbox button and requests a native XenosBoost360 settings dialog.
 The dialog edits AA requests, quality, game profile and notifications. Use More / close → Settings scope to select global defaults or this title. Reset this title removes its complete override and recovery files.
 **This is a Guide-triggered native selector, not an embedded XenosBoost360 row in the Guide.** Select XenosBoost360 with A to enter settings, or dismiss it with Back.
-Actual delivery, modal stacking and controller behavior must be tested on hardware.
+The separate experimental Guide image attempts automatic registration of a native Media row and suppresses the automatic selector while its filter is installed. It may fail to display or conflict with other plugins. Use only for controlled testing, keep loader recovery available, and do not hot-unload. Before boot, create `GuideAuto.disable` in the selected settings directory to disable the automatic filter and use the selector instead. Actual delivery, modal stacking and controller behavior must be tested on hardware. See [hardware test matrix](GUIDE-HARDWARE-TEST.md).
 Errors are recorded rather than patched around.
 
 There is no game render adapter. The plugin cannot apply AA to games yet.

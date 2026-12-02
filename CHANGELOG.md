@@ -1,0 +1,18 @@
+# Changelog
+
+## v1.1 — Development update (2026-12-02)
+
+### Added and changed
+- English native notification request once per observed non-system title session; avoids repeated notifications during a title and honors notification settings.
+- HDD-first storage selection with existing writable USB aliases as fallback.
+- Normal resident: explicit Guide-triggered settings selector.
+- Separate experimental resident: automatic XUI Media focus discovery, vacant-row checks, native XenosBoost360 button, reciprocal navigation guard, A press routing, B/cancellation and stale-title protection, scene lifecycle observation, and a fault latch.
+- Corrected experimental XEX export container (IM1034/IM1040); seven desktop test suites passed.
+- Hardware test matrix and recovery guidance.
+
+### Validation and limitations
+Build source: `c392f6c778a214e20817959ad5636291ecdc070b`. Both resident variants compiled; Retail/unencrypted DLL format checks passed. Actual loading, notification display, native Guide visibility, A/B navigation, GodStix coexistence, USB/HDD behavior and RGH/JTAG/Bad Update/ABadAvatar compatibility remain unverified on hardware. Game framebuffer capture, AA, FPS unlock, resolution/effects patches and game FPS/GPU timing are not implemented. Settings save requests only. The experimental filter can fail or conflict; keep recovery available, never hot-unload, and install only one resident variant.
+
+## v1.0 — First public development release
+
+See [v1.0 release notes](https://github.com/heltindev/XenosBoost360/releases/tag/v1.0).
