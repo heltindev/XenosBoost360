@@ -6,6 +6,8 @@ Compiled does not mean console-validated or game-compatible.
 XenosBoost360 expands the original AA project to image quality and real game performance.
 The original 44-task count below stays separate from the expanded performance backlog.
 
+The [v1.0 experimental public release](https://github.com/heltindev/XenosBoost360/releases/tag/v1.0) is published. The hardware-validated Alpha remains pending. See the [ordered future-feature implementation checklist](CHECKLIST.md#future-features--implementation-checklist) for dependencies, tasks and acceptance gates.
+
 ## Priority: one plugin across games
 
 The user's goal is one DashLaunch installation for different games and engines, with global defaults and optional per-title overrides.

@@ -70,9 +70,11 @@ It now also tracks Forza Horizon as the user's main visual reference, the other 
 - [ ] Test coexistence with other plugins.
 - [ ] Complete recovery for the resident renderer and lifecycle. Demo has AA-off recovery after an unclean run and bypass on filter/query resource failures; hard GPU hangs and dynamic resident unload remain unresolved.
 - [ ] Test prolonged sessions and title transitions.
-- [ ] Publish first Alpha.
+- [ ] Publish first hardware-validated Alpha (the experimental v1.0 is already public; hardware validation is still pending).
 
 ## Additional implemented work (outside the original 44-task count)
+
+- [x] Publish the first experimental public release: [v1.0](https://github.com/heltindev/XenosBoost360/releases/tag/v1.0), with resident XEX, installation ZIP and verified SHA-256 digests. This does not satisfy the hardware-validated Alpha gate.
 
 - Global-default and current-title editing in the native dialog, with complete-profile fallback/reset.
 - Notifications toggle in the selected settings scope.
@@ -83,6 +85,137 @@ It now also tracks Forza Horizon as the user's main visual reference, the other 
 - Kernel-only worker delay instead of relying on title-runtime Sleep state.
 
 All console-facing behavior above is compiled but not hardware-validated.
+
+## Future features — implementation checklist
+
+Added after the v1.0 public development release (2026-12-02). These are **uncompleted subtasks**, not extra items in the original 44-task metric. The proposed module names below are design suggestions, not existing source files. Use the installed, legally obtained XDK and existing project research; verify APIs and resource semantics before selecting an implementation. No universal hook, address, FPS gain or GPU support is assumed.
+
+### P0 — Real Xbox 360 baseline and recovery
+
+Dependencies: the published resident and separate local demo, RGH/JTAG, DashLaunch, kernel 2.0.17559.0, internal HDD, backup launch.ini and a known recovery method.
+
+- [ ] Record motherboard, kernel, output mode, DashLaunch version, loaded plugins and exact executable hashes; keep a recovery route available before enabling the plugin.
+- [ ] Boot the console with the resident DLL in an empty plugin slot; check startup logs, image-base coexistence, HDD mapping and shutdown marker behavior.
+- [ ] Exercise native notification delivery and Guide-triggered modal with repeated controller open/close, scope selection, settings save/load, title reset and report export.
+- [ ] Verify title identity, available RAM, output dimensions and sensor readings with independent known-good tools; test missing cache and storage failure paths.
+- [ ] Launch the separate demo manually; test all AA quality levels, AA Off/On, 480p/720p and larger output scaling, benchmark completion and visual correctness.
+- [ ] Test dashboard → game → dashboard, same-title relaunch, other plugins, abrupt reboot and prolonged sessions; document failures before touching any game rendering.
+- [ ] Verify disabling and reboot recovery. Do not rely on dynamic DLL unload or a software watchdog to recover a hard GPU hang.
+
+Acceptance: keep a console test matrix and Report.txt/logs with exact build IDs, visible results and recovery outcomes. No console feature is marked validated merely because it compiled.
+
+### P1 — Presentation observation and game framebuffer integration
+
+Dependencies: P0 baseline; existing read-only VdSwap probe in src/resident.cpp; standalone resolve path in src/demo.cpp. Proposed isolation: render_adapter, presentation_observer and resource_lifetime modules.
+
+- [ ] Select a first known title/build and record Title ID, Media ID, executable hash, execution/base versions, verified TU and kernel; start with a controlled homebrew rendering fixture before a commercial game.
+- [ ] Review XDK declarations, licensed/public references and hardware traces to establish presentation ABI, thread ownership, call ordering, render context and resource lifetime. Treat the current fingerprint as evidence only, not proof of a safe hook.
+- [ ] Implement a versioned adapter capability record and read-only observation mode; reject mismatches and unsupported contexts. Confirm that observed events belong to the active title rather than dashboard/UI or stale sessions.
+- [ ] Verify which resource contains the final scene, its dimensions, format, pitch, multisample/resolve state, tiling, color space and presentation timing; distinguish actual game render targets from display output.
+- [ ] Establish a verified presentation integration point using the correct ABI, synchronization and lifecycle. Keep the original path available and verify that observation does not change rendering.
+- [ ] Resolve/copy the identified color resource to a separate sampleable texture using supported GPU operations. Avoid CPU readback in the normal frame path, and never sample and write the same surface concurrently.
+- [ ] Track title-session generation, target changes and in-flight GPU work; allocate once per compatible resource configuration and release only after safe completion.
+- [ ] Add bounded diagnostics for adapter identity, capture status, resource dimensions, bypass reason and timing; keep the render path free of disk I/O and blocking waits.
+- [ ] Test original path versus observation/capture on repeated presents, resolution changes, Guide overlays and title transitions.
+
+Acceptance: verified frame identity, correct color/size/resolve, unchanged original presentation in observation mode, no stale-resource use or visible corruption. Unknown ABI/resource layout must bypass rather than guess.
+
+### P1 — Apply anti-aliasing inside games
+
+Dependencies: verified framebuffer adapter; existing src/fxaa_texture.hlsl and demo pipeline. Proposed module: aa_pipeline with resource and GPU-state guards.
+
+- [ ] Reuse or adapt the existing FXAA-style shader with actual sampled texture dimensions and inverse pixel size; check gamma/color handling, UV alignment and target format.
+- [ ] Implement the fullscreen GPU pass using separate input/output resources, then route the filtered result through the verified presentation path.
+- [ ] Inventory and save all GPU state the pass changes, including render/depth targets, viewport/scissor, shaders, textures/samplers, vertex bindings, blend/depth/raster states and constants where applicable; restore on success, early exit and failure.
+- [ ] Establish synchronization and ownership so the title and plugin cannot concurrently mutate the same rendering state; never issue GPU commands from the settings worker without a verified rendering context.
+- [ ] Map existing AA Off/Low/Medium/High settings to the renderer. Distinguish requested, supported, applied and bypassed status. Off must use the original path.
+- [ ] Decide whether the filter runs before HUD composition or after it based on verified title ordering; compare text, UI sharpness, thin geometry and moving scenery.
+- [ ] Enforce measured GPU time and memory budgets; fall back to bypass on unsupported formats, allocation failure, lost resources, transition or excessive cost.
+- [ ] Compare repeatable A/B captures of fences, foliage, wires, road edges and distant scenery with Forza Horizon as a visual reference; check frame times and stability at every quality level.
+- [ ] Validate a second distinct engine before describing the adapter as reusable; retain per-title exceptions and default bypass for unverified paths.
+
+Acceptance: on at least one verified game, AA changes the actual rendered image, runtime Off/On works, GPU state is restored, HUD is acceptable, and cost/recovery are measured. Demo-only results cannot close this item.
+
+### P1 — Actual game FPS, frame times, resolution and GPU cost
+
+Dependencies: verified presentation observation; internal target identification; hardware timing capability research. Proposed module: frame_telemetry.
+
+- [ ] Timestamp eligible game-frame events with a validated monotonic clock; distinguish title-rendered frames, present requests, repeats and display refresh. Label the measured metric accurately.
+- [ ] Compute rolling FPS from elapsed time and frame count, frame-time median/p95/p99 and dropped/repeated-frame indicators only when detectable; reset on title changes or long discontinuities.
+- [ ] Verify presented/displayed frame estimates against external capture of a repeatable scene; do not count worker polling, dashboard UI or demo submissions as game FPS.
+- [ ] Query actual game render-target dimensions at the verified scene stage; separately log internal resolution, output resolution and dynamic-resolution changes.
+- [ ] Investigate supported nonblocking GPU timing/query facilities and timestamp semantics on Xenos; measure baseline and filter pass cost without forcing a per-frame GPU stall.
+- [ ] If GPU timing or verified TU identification is unavailable, report unknown rather than infer from CPU wall time or raw execution versions.
+- [ ] Feed bounded snapshots into existing diagnostics and Report.txt; add an optional FPS overlay only after a safe rendering context, placement, state restoration and overlay cost are validated.
+- [ ] Record comparable fixed-scene baseline and enabled samples after warm-up, with identical output mode and game build; store sample duration and frame-time statistics.
+
+Acceptance: reproducible and independently checked measurements, truthful metric labels, no significant observer-induced performance regression, and no fabricated values.
+
+### P2 — Xbox Guide XUI integration
+
+Dependencies: P0 native UI validation and confirmed XAM/XUI lifecycle. This is distinct from the existing Guide-triggered modal.
+
+- [ ] Research an authorized non-destructive extension point and resource lifecycle for kernel 17559; confirm compatibility with stock Guide navigation and other plugins before selecting an approach.
+- [ ] Prototype an isolated XUI page/entry with native controller focus, back action, safe registration and failure fallback. Do not replace existing Guide resources blindly.
+- [ ] Reuse the existing scoped settings model: AA quality, performance profile, notification preferences, title reset and diagnostics/report page.
+- [ ] Display requested versus applied capability and unknown telemetry clearly; disable unsupported controls or explain why they cannot be applied.
+- [ ] Keep UI dispatch on the verified title/UI thread; send settings changes through the existing worker-owned persistence path.
+- [ ] Verify repeated open/close, focus, cancellation, dashboard/game transitions, same-ID relaunch, multiple plugins and fallback to the current native dialog.
+
+Acceptance: a visible native Guide entry opens the settings without replacing or breaking original navigation; unsupported kernels retain the safe fallback.
+
+### P2 — FPS unlock and frame pacing
+
+Dependencies: P1 telemetry and exact-build identity; see [performance checklist](docs/PERFORMANCE-CHECKLIST.md). Proposed module: title_capabilities.
+
+- [ ] Research the first supported game's limiter, V-Sync/present pacing, simulation timestep, physics and audio/input coupling using a legally obtained local test build.
+- [ ] Design an exact-build capability registry keyed by title/media IDs, executable hash, verified TU and kernel; distinguish each supported feature and unsupported reason.
+- [ ] Define reversible changes with expected-original-state validation, conflict detection and ownership. Reject unrecognized builds or mismatches; do not use universal hardcoded addresses or emulator offsets as console evidence.
+- [ ] Establish a safe application/rollback point with verified title lifecycle and synchronization; restore only state owned by the plugin. Do not rewrite game executable files on disk.
+- [ ] Compare original limiter and each verified alternative in a reproducible scene; measure FPS, median/p95/p99 frame times, game speed, physics, audio, input and loading behavior.
+- [ ] Expose only validated choices in Performance/Quality profiles; leave Original as the safe baseline and keep unverified requests unsupported.
+- [ ] Verify disable, transition, restart and competing-plugin behavior; reject any mode that causes simulation or save/load regressions.
+
+Acceptance: a reversible supported-title mode produces a measured improvement in delivered game frames or pacing without gameplay regressions. Removing a cap alone is not a performance gain or a 60 FPS guarantee.
+
+### P2 — Game internal resolution control
+
+Dependencies: verified game rendering stages, exact-build capability registry and frame telemetry.
+
+- [ ] Identify scene color/depth targets, eDRAM tiling, resolves, viewport/scissor, projection/aspect, post-processing, HUD and output scaler assumptions for the selected title.
+- [ ] Establish supported resolution choices and resource budgets; evaluate lower modes such as 540p/480p only where that game's pipeline can support them.
+- [ ] Recreate compatible dependent resources at a verified safe transition point; update dimensions and dependent shader parameters together, with rollback on allocation or validation failure.
+- [ ] Keep display output independent of internal scene resolution; preserve aspect ratio, HUD placement, readable text, depth correctness and post-processing.
+- [ ] Measure actual internal dimensions, memory usage, visual quality and frame times for each mode; test dynamic resolution changes and title transitions.
+- [ ] Expose only independently verified modes through the title capability registry, with Original restoring native behavior.
+
+Acceptance: independently verified internal resolution change, correct scene and HUD, measurable tradeoff and reliable rollback; changing console output mode alone does not qualify.
+
+### P3 — Graphics and effects improvements
+
+Dependencies: P1 game AA and resource validation; P2 title capabilities for native-renderer changes. See [image-quality checklist](docs/IMAGE-QUALITY-CHECKLIST.md).
+
+- [ ] Establish scene capture fixtures for distant texture detail, thin geometry, foliage, shadows, motion and HUD; preserve original settings as baseline.
+- [ ] Evaluate mip chains and AF on verified material sampler paths; measure texture detail, bandwidth and frame-time cost for each supported anisotropy level.
+- [ ] Research native MSAA 2x/4x with compatible color/depth targets, eDRAM allocation and resolve paths; test alpha-to-coverage only on suitable cutout materials.
+- [ ] Port SMAA 1x as a separate experimental multi-pass pipeline with required lookup textures and intermediates; review license before importing external code.
+- [ ] Evaluate title-specific shadow resolution/distance, motion blur and optional effects one at a time; preserve required gameplay visuals and measure each tradeoff.
+- [ ] Consider temporal AA/SMAA T2x only with verified jitter, history, reprojection and rejection data; test ghosting, disocclusion, camera cuts and history reset.
+- [ ] Restrict SSAA to a controlled resource-budget experiment; keep DoF optional and separate from AA with verified depth/HUD handling.
+- [ ] Integrate only measured capabilities into profiles; report actual applied effects and restore original state on disable. Do not claim free graphics improvements or global native AA/AF.
+
+Acceptance: matched still/motion captures, measured GPU/frame-time/memory cost, no unacceptable artifacts, correct recovery and an explicit per-title support matrix.
+
+### Cross-cutting release gates
+
+- [ ] Use a fail-closed capability model: no game rendering writes until ABI, ownership and compatibility have been verified.
+- [ ] Keep configuration/storage work outside the render path; use bounded telemetry, session tokens and safe resource lifetimes.
+- [ ] Add portable tests for capability checks, configuration migration, requested/applied state, telemetry aggregation, rollback and resource/session transitions; compile with Visual Studio 2010/XDK and run validate.ps1.
+- [ ] Test the six-game matrix and at least two distinct engines for shared AA compatibility; record per-build results, not just title names.
+- [ ] Test prolonged play, launch/exit, settings toggles, Guide use, reboot and coexistence with other plugins; document the recovery procedure and unresolved failures.
+- [ ] Publish a hardware-validated Alpha only when its declared scope has console evidence. Keep release notes, compatibility matrix, hashes, known issues and measured results aligned.
+
+The public v1.0 release is already available; its binaries and tag remain unchanged by this documentation update.
 
 ## Evidence and next steps
 

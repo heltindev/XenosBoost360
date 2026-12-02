@@ -46,7 +46,7 @@ This plugin does not run on a stock/locked console. Homebrew, emulators and orig
 
 ## 📦 Installation and files
 
-Use the resident plugin, not the separate demo:
+Download the [current v1.0 release](https://github.com/heltindev/XenosBoost360/releases/latest). Use the resident plugin, not the separate demo:
 
 | Generated output | Purpose |
 | --- | --- |
@@ -97,6 +97,25 @@ The initial game list is a validation matrix, not a final whitelist. We want a r
 Unlocking FPS, changing internal resolution, native MSAA/AF and material/effect edits need exact game-build support. Those optional modules should live inside the same plugin. Higher image quality can cost GPU time; universal 60 FPS or free 4x MSAA is not promised.
 
 See [architecture](docs/ARCHITECTURE.md), [image-quality research](docs/IMAGE-QUALITY-CHECKLIST.md) and [performance work](docs/PERFORMANCE-CHECKLIST.md).
+
+## 🚀 Future features and implementation plan
+
+The [v1.0 first public release](https://github.com/heltindev/XenosBoost360/releases/tag/v1.0) is available as an experimental foundation. Every feature below is pending; existing settings do not activate these effects. Priorities describe dependencies, not promised release dates.
+
+| Priority | Future feature | Implementation approach | Completion evidence |
+| --- | --- | --- | --- |
+| P0 | Real Xbox 360 testing | Validate resident DLL, native dialogs, sensors, settings, report export, standalone demo and recovery on kernel 17559. | Console logs, captures and documented pass/fail results. |
+| P1 | Game framebuffer integration | Verify the presentation ABI and resource ownership; start with a read-only observation adapter, then resolve the actual color surface into a separate sampleable texture. | Correct frames across title transitions, no corruption or resource leaks. |
+| P1 | In-game anti-aliasing | Port the demo's FXAA-style pass to a verified game adapter; preserve GPU state and bypass unsupported paths. | Matching AA Off/On captures, measured cost and working runtime toggle. |
+| P1 | Real FPS counter and GPU timing | Count verified game-frame events, distinguish presents from displayed frames, collect frame-time statistics and supported GPU timing. | Repeatable measurements against independent captures; unknown values stay unknown. |
+| P2 | Xbox Guide integration | Research a supported XUI entry and lifecycle; reuse the existing scoped settings editor, preserve stock navigation and keep the native modal fallback. | Controller navigation, repeated open/close, title changes and no Guide regressions. |
+| P2 | FPS unlock and frame pacing | Build exact-title/TU capability modules; validate limiter and simulation behavior with reversible changes and original-behavior fallback. | A/B frame times, correct game speed, physics, audio and input. |
+| P2 | Internal resolution control | Change verified title render-target dimensions together with viewport, depth, resolve, scaling and HUD assumptions. | Actual internal dimensions verified, no artifacts, measured resource cost. |
+| P3 | Graphics and effects improvements | Evaluate mipmaps/AF, native MSAA and coverage, shadows, motion blur and SMAA separately; temporal AA/SSAA only after resource and timing prerequisites. | Scene-specific image comparisons, measured frame-time and memory tradeoffs, safe rollback. |
+
+**Development order:** hardware foundation → read-only presentation observation and measurements → framebuffer adapter → FXAA with state restoration → Guide integration and exact-build performance modules → broader compatibility and advanced graphics. Recovery and bypass are required at every stage, not deferred to the end.
+
+The [detailed implementation checklist](CHECKLIST.md#future-features--implementation-checklist) contains ordered engineering tasks, proposed source-module boundaries, dependencies, test procedures and acceptance gates. See also the [image-quality checklist](docs/IMAGE-QUALITY-CHECKLIST.md) and [performance checklist](docs/PERFORMANCE-CHECKLIST.md).
 
 ## 🛠️ Build and validation
 
