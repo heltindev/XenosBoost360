@@ -186,7 +186,7 @@ extern "C" __declspec(dllexport) HRESULT WINAPI XenosBoostGuideSceneReady(HXUIOB
 namespace guide_media {
 typedef PFN_MESSAGE_FILTER (APIENTRY *SetFilter)(PFN_MESSAGE_FILTER);
 static PFN_MESSAGE_FILTER previousFilter=0;
-static volatile LONG filterBusy=0,filterInstalled=0;
+static volatile LONG filterBusy=0,filterInstalled=0,filterFaulted=0;
 static volatile LONG autoStatus=0;
 static HXUIOBJ lastAttempt=0;
 static bool named(HXUIOBJ obj,LPCWSTR expected) {
@@ -216,7 +216,7 @@ static void forgetScene() {
     InterlockedExchange(&autoStatus,4);
 }
 static void observe(HXUIOBJ obj,XUIMessage* msg) {
-    if(!msg || !InterlockedCompareExchange(&guideBridgeReady,0,0) || stopRequested)return;
+    if(!msg || !InterlockedCompareExchange(&guideBridgeReady,0,0) || stopRequested || InterlockedCompareExchange(&filterFaulted,0,0))return;
     if(ownerThread && !isOwner())return;
     if(msg->dwMessage==XM_DESTROY) {
         // The XUI owner destroys its own subtree. Do not unlink during destroy.
@@ -248,7 +248,10 @@ static HRESULT APIENTRY filter(HXUIOBJ obj,XUIMessage* msg) {
     if(FAILED(hr) || InterlockedCompareExchange(&filterBusy,1,0)!=0)return hr;
     __try { observe(obj,msg); }
     __except(EXCEPTION_EXECUTE_HANDLER) {
+        InterlockedExchange(&filterFaulted,1);
         InterlockedExchange(&guideInputEnabled,0);
+        InterlockedExchange(&guideBridgeAttached,0);
+        InterlockedExchange(&guidePressEpoch,0);
         InterlockedExchange(&autoStatus,-3);
     }
     InterlockedExchange(&filterBusy,0);

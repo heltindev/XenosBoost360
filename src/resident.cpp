@@ -402,7 +402,7 @@ static DWORD workerBody() {
     TitleInfo info;Temperatures temperatures;DWORD temperatureAt=0;bool haveTemperatureTick=false;
     TitleSession session;LaunchToastGate launchToast;
     InterlockedExchange(&guideBridgeReady,1);
-    bool autoHost=false;
+    bool autoHost=false,nativeEntryPending=false;
 #ifdef XENOSBOOST360_EXPERIMENTAL_GUIDE_BRIDGE
     char autoDisabled[128];sprintf(autoDisabled,"%s\\GuideAuto.disable",folder);
     if(!exists(autoDisabled) && uiActive && guideInvoked)autoHost=guide_media::installAutoHost();
@@ -414,7 +414,7 @@ static DWORD workerBody() {
         DWORD now=GetTickCount(),id=currentTitle();bool running=loaderState()==5 && id!=0;
         observedTitle=id;flushFault();
         if(session.observe(id,running)) {
-            activeEpoch=session.epoch();stableSince=now;menuPending=false;menuPage=OverviewPage;
+            activeEpoch=session.epoch();stableSince=now;menuPending=false;nativeEntryPending=false;menuPage=OverviewPage;
             launchToast.reset(id,running);
             editGlobal=false;reportState=0;gate.reset();refresh=true;
             state=State();toastDue=NoPluginToast;lastGuideFlags=0xFFFFFFFF;menuDispatchAttempts=0;
@@ -493,11 +493,12 @@ static DWORD workerBody() {
         LONG autoEvent=InterlockedExchange(&guide_media::autoStatus,0);
         if(autoEvent)note("guide_auto_event",(DWORD)autoEvent);
         if(autoEvent==-3){autoHost=false;note("guide_auto_filter_fault_fallback");}
+        if(InterlockedCompareExchange(&guide_media::filterFaulted,0,0))InterlockedExchange(&guideInputEnabled,0);
 #endif
         const bool nativeAttached=InterlockedCompareExchange(&guideBridgeAttached,0,0)!=0;
         const DWORD pressedEpoch=(DWORD)InterlockedExchange(&guidePressEpoch,0);
-        if(pressedEpoch && session.accepts(id,pressedEpoch) && cfg.openOnGuide && !uiThread) {
-            menuPending=true;menuPage=OverviewPage;editGlobal=false;menuAt=now;menuDispatchAttempts=0;
+        if(acceptGuidePress(pressedEpoch!=0 && session.accepts(id,pressedEpoch),guideOpen,cfg.openOnGuide,uiThread!=0)) {
+            menuPending=true;nativeEntryPending=true;menuPage=OverviewPage;editGlobal=false;menuAt=now;menuDispatchAttempts=0;
             note("guide_media_native_press",id);
         }
         if(gate.observe(guideOpen,uiThread!=0 || menuPending,cfg.openOnGuide && !nativeAttached && !autoHost)) {
@@ -505,11 +506,11 @@ static DWORD workerBody() {
             note("guide_open_detected",id);inspectGuideEnvironment();
         }
         if(!running){menuPending=false;delay(100);continue;}
-        if(menuPending && menuPage==GuideEntryPage && !guideOpen)menuPending=false;
+        if(menuPending && (menuPage==GuideEntryPage || nativeEntryPending) && !guideOpen){menuPending=false;nativeEntryPending=false;note("guide_menu_request_cancelled_closed");}
         // Do not dispatch into a title while it is still initializing.
         if(!uiThread && now-stableSince>=1500) {
             if(menuPending && cfg.openOnGuide && now-menuAt>=350) {
-                menuPending=false;
+                menuPending=false;nativeEntryPending=false;
                 Settings editing,override;
                 loadScopedConfiguration(settingsPath,titlesPath,id,editGlobal,editing);
                 char titlePath[260];bool hasOverride=false;

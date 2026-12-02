@@ -270,5 +270,5 @@ Hardware matrix (all pending):
 
 - [x] Source: optional experimental XAM message-filter host, Media focus discovery, native visual lookup, press forwarding and scene-destroy observation.
 - [x] Source: explicit A/B cancellation and stale-selection policy; hardware test matrix documented in docs/GUIDE-HARDWARE-TEST.md.
-- [ ] Compile both builds and run updated desktop suites.
+- [ ] Compile both builds and run updated desktop suites (first prototype d15e68d passed; final fault-latch update requires rebuild).
 - [ ] Verify filter scope/semantics, automatic registration, A/B and coexistence on console (user testing deferred).

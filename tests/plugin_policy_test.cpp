@@ -37,6 +37,11 @@ int main() {
     launch.reset(0x545408A7,true);assert(launch.pending());
     launch.attempted();launch.submitted();assert(!launch.pending());
     launch.reset(0x1234,true);launch.suppress();assert(!launch.pending());
+    assert(acceptGuidePress(true,true,true,false));
+    assert(!acceptGuidePress(false,true,true,false));
+    assert(!acceptGuidePress(true,false,true,false)); // Guide closed / B before dispatch
+    assert(!acceptGuidePress(true,true,false,false));
+    assert(!acceptGuidePress(true,true,true,true));
     assert(acceptMenuSelection(true,true,0,3));
     assert(!acceptMenuSelection(false,true,0,3)); // B / cancellation
     assert(!acceptMenuSelection(true,true,0xFFFFFFFF,3));

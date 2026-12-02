@@ -57,6 +57,9 @@ public:
 };
 // Native message-box result policy: a cancellation (including B), invalid
 // selection or stale title never dispatches an action or writes settings.
+inline bool acceptGuidePress(bool sameSession,bool guideOpen,bool enabled,bool busy) {
+    return sameSession && guideOpen && enabled && !busy;
+}
 inline bool acceptMenuSelection(bool success,bool sameSession,unsigned index,unsigned count) {
     return success && sameSession && index<count;
 }
