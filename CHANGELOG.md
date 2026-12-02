@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.1.2-test.2 — offline UI delivery experiment
+
+- Restore local console notification request after boot checkpoints, using console-message type rather than friend-online type. Record calls and local profile/controller status without requiring Xbox Live.
+- Add intentional LB+RB+BACK hold/release fallback independent of Guide detection, title change notification requests, bounded polling and heartbeat logs. Native Media row still not implemented in this candidate. Keep v1.1.1 recovery build available.
+
+
 ## v1.1.2-test.1 — one-shot native menu delivery probe
 
 - Owner hardware logs confirm v1.1.1 loading, disk writes and one completed diagnostic run.

@@ -15,7 +15,7 @@ if($MenuProbe){
     $flags+= '/DXENOSBOOST360_MENU_PROBE'
     New-Item -ItemType Directory -Force Release/MenuProbe | Out-Null
     $output='Release/MenuProbe/XenosBoost360.xex'
-    Write-Warning 'One-shot native dialog probe; real Guide row is not implemented.'
+    Write-Warning 'Offline notification and controller menu probe; real Guide row is not implemented.'
 }
 if($ExperimentalGuideBridge){
     $flags+= '/DXENOSBOOST360_EXPERIMENTAL_GUIDE_BRIDGE'

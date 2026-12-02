@@ -287,3 +287,10 @@ Hardware matrix (all pending):
 - [x] Build and run portable tests at `80f3bbc`: nine suites passed; Retail unencrypted DLL format verified, 69,632 bytes. No hardware UI delivery confirmed.
 - [ ] Verify native dialog, A/B and compatibility on hardware.
 - [ ] Actual embedded Media row remains pending verified stock HUD lifecycle integration.
+
+## Offline UI delivery experiment
+
+- [x] Review owner test.1 logs: mask 7, flags 0, no recorded menu dispatch; offline account reported, cause unproven.
+- [x] Source: local console notification type, offline profile selection, independent controller chord, bounded polling and per-stage logs.
+- [ ] Build and validate portable tests and Retail DLL.
+- [ ] Confirm notification visibility, controller chord and native dialog on hardware; actual Media row pending.

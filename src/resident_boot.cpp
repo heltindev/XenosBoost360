@@ -28,7 +28,7 @@ static void delay(DWORD ms) {
 }
 static void debug(const char* event,DWORD code) {
 #ifdef XENOSBOOST360_MENU_PROBE
-    DbgPrint("XenosBoost360 v1.1.2-test.1 %s code=%08lX\n",event,code);
+    DbgPrint("XenosBoost360 v1.1.2-test.2 %s code=%08lX\n",event,code);
 #else
     DbgPrint("XenosBoost360 v1.1.1 %s code=%08lX\n",event,code);
 #endif
@@ -76,7 +76,7 @@ static bool selectLog() {
                 }
             }
 #ifdef XENOSBOOST360_MENU_PROBE
-            if(append("boot_log_open_v1_1_2_test_1",attempt+1))return true;
+            if(append("boot_log_open_v1_1_2_test_2",attempt+1))return true;
 #else
             if(append("boot_log_open_v1_1_1",attempt+1))return true;
 #endif
@@ -110,7 +110,11 @@ static DWORD workerBody() {
     if(!append("attach_returning_flag",(DWORD)attachReturned))return 0;
     if(!append("storage_paths_attempted",attemptedPaths))return 0;
     if(!append("last_storage_error",ioError))return 0;
+#ifdef XENOSBOOST360_MENU_PROBE
+    if(!append("baseline_no_hooks_no_ui_until_checkpoints",0))return 0;
+#else
     if(!append("diagnostic_only_no_hooks_no_ui_no_smc_no_gpu",0))return 0;
+#endif
     if(!append("worker_alive_initial",0))return 0;
     for(unsigned i=1;i<=2 && !stopped;++i) {
         delay(CheckpointDelayMs);
