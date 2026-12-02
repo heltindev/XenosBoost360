@@ -1,7 +1,7 @@
 # 📦 XenosBoost360 - DashLaunch installation and test guide
 
-Target: a real Xbox 360 with RGH/JTAG, DashLaunch and kernel **2.0.17559.0**.
-An internal HDD is required for this build's settings and logs.
+Target: real Xbox 360 kernel **2.0.17559.0** with an already active compatible homebrew system-plugin loader. RGH/JTAG with DashLaunch and Bad Update / ABadAvatar with a compatible runtime are target environments, not hardware-verified compatibility.
+The resident now attempts HDD first, then existing writable USB aliases (Usb0/1/2 or Usb). No NAND writes or loader installation is performed. A temporary runtime must load the resident again after reboot. Do not install DashLaunch to NAND on a temporary-exploit console. See [ConsoleMods compatibility overview](https://consolemods.org/wiki/Xbox_360:Getting_Started).
 This is native PowerPC console code. The desktop tests only check portable logic; they do not simulate an Xbox 360.
 
 ## Current capability
@@ -13,7 +13,7 @@ Default message: **XenosBoost360 loaded. Game AA/FPS patches unavailable.**
 
 With OpenOnGuide=true, the worker detects system UI opened by the central Xbox button and requests a native XenosBoost360 settings dialog.
 The dialog edits AA requests, quality, game profile and notifications. Use More / close → Settings scope to select global defaults or this title. Reset this title removes its complete override and recovery files.
-**This is a Guide-triggered native modal, not an embedded XenosBoost360 row in the Guide.**
+**This is a Guide-triggered native selector, not an embedded XenosBoost360 row in the Guide.** Select XenosBoost360 with A to enter settings, or dismiss it with Back.
 Actual delivery, modal stacking and controller behavior must be tested on hardware.
 Errors are recorded rather than patched around.
 

@@ -92,6 +92,13 @@ All console-facing behavior above is compiled but not hardware-validated.
 - [x] VS2010/XDK local validation of commit `755a991`: six portable suites passed; demo and resident PowerPC builds passed; Retail/unencrypted DLL conversion and inspection passed. Resident SHA-256: `A0A0E6399B0006D8A9DC3685489DAF5A630A315939FFDED80AF7B8B6233FA50E`.
 - [ ] On console, verify visible native toast on each game entry and same-title relaunch, no repetition while playing, no overlap with Guide, and coexistence with GodStix.
 
+## Cross-runtime compatibility and Guide selector (outside original 44 tasks)
+
+- [x] Source: HDD and existing USB storage alias fallback; no NAND writes.
+- [x] Source: Guide-triggered native selector, default XenosBoost360 button opens settings; closing before dispatch cancels the pending selector.
+- [ ] Compile and validate this source update.
+- [ ] Validate RGH/JTAG and ABadAvatar/Bad Update independently, including HDD-less consoles, restart behavior, GodStix coexistence and native Media blade entry.
+
 ## Future features — implementation checklist
 
 Added after the v1.0 public development release (2026-12-02). These are **uncompleted subtasks**, not extra items in the original 44-task metric. The proposed module names below are design suggestions, not existing source files. Use the installed, legally obtained XDK and existing project research; verify APIs and resource semantics before selecting an implementation. No universal hook, address, FPS gain or GPU support is assumed.

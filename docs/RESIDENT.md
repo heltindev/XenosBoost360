@@ -10,7 +10,7 @@ DashLaunch calls the DLL entry point, which creates a low-priority system worker
 The kernel ExCreateThread suspended flag is 0x1, not Win32 CREATE_SUSPENDED (0x4).
 The worker waits for initialization, verifies the target kernel and mounts a private global XB360Hdd alias for the internal HDD.
 It never replaces the dashboard's Hdd mapping.
-It creates XenosBoost360 and Titles folders on that HDD and creates default settings only when missing.
+It tries the private HDD alias, existing HDD aliases, then existing USB aliases. It creates only its own XenosBoost360 and Titles folders, checks append access to its log, and creates default settings only when missing. Storage is fixed for the session.
 There is no diagnostics.enable requirement. XenosBoost360.disable requests worker exit.
 
 ## Native UI dispatch
@@ -35,7 +35,7 @@ Game AA always reports Disabled or Unsupported because there is no renderer.
 An "AA active" toast can only be selected after a renderer confirms applied work in the shared state model.
 
 Guide detection uses runtime-resolved XamIsUIActive (748) and XamIsSysUiInvokedByXenonButton (746).
-With OpenOnGuide enabled, a Guide opening schedules a native XShowMessageBoxUI modal.
+With OpenOnGuide enabled, a Guide opening schedules a native XShowMessageBoxUI selector. A on the default XenosBoost360 button enters the settings overview; dismissing does not change settings. The selector is not a stock Media blade row.
 The debounce latch survives the modal's temporary change of UI origin.
 This is not an embedded Guide XUI row and does not hook or alter existing Guide resources.
 Stacking, routing and visible delivery are untested; failed API calls are logged.

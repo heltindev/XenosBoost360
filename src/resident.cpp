@@ -46,15 +46,38 @@ typedef VOID (WINAPI *NotifyFn)(DWORD,DWORD,ULONGLONG,const wchar_t*,void*);
 static volatile LONG stopRequested=0;
 static TitleFn currentTitle=0;static LoaderFn loaderState=0;
 static BoolFn uiActive=0,guideInvoked=0;static NotifyFn queueNotify=0;
-static const char* folder="XB360Hdd:\\XenosBoost360";
-static const char* settingsPath="XB360Hdd:\\XenosBoost360\\XenosBoost360.ini";
-static const char* titlesPath="XB360Hdd:\\XenosBoost360\\Titles";
-static const char* logPath="XB360Hdd:\\XenosBoost360\\XenosBoost360.log";
-static const char* oldPath="XB360Hdd:\\XenosBoost360\\XenosBoost360.previous.log";
-static const char* metaPath="XB360Hdd:\\XenosBoost360\\Titles.log";
-static const char* metaOld="XB360Hdd:\\XenosBoost360\\Titles.previous.log";
-static const char* reportPath="XB360Hdd:\\XenosBoost360\\Report.txt";
-static const char* runningPath="XB360Hdd:\\XenosBoost360\\Resident.running";
+static char folder[128];
+static char settingsPath[128];
+static char titlesPath[128];
+static char logPath[128];
+static char oldPath[128];
+static char metaPath[128];
+static char metaOld[128];
+static char reportPath[128];
+static char runningPath[128];
+static char pluginPath[128];
+static char pluginOld[128];
+static char faultPath[128];
+static char faultOld[128];
+static char disablePath[128];
+static wchar_t reportDisplay[128];
+static void selectStoragePaths(const char* root,const wchar_t* displayRoot) {
+    sprintf(folder,"%s\\XenosBoost360",root);
+    sprintf(settingsPath,"%s\\XenosBoost360.ini",folder);
+    sprintf(titlesPath,"%s\\Titles",folder);
+    sprintf(logPath,"%s\\XenosBoost360.log",folder);
+    sprintf(oldPath,"%s\\XenosBoost360.previous.log",folder);
+    sprintf(metaPath,"%s\\Titles.log",folder);
+    sprintf(metaOld,"%s\\Titles.previous.log",folder);
+    sprintf(reportPath,"%s\\Report.txt",folder);
+    sprintf(runningPath,"%s\\Resident.running",folder);
+    sprintf(pluginPath,"%s\\Plugin.log",folder);
+    sprintf(pluginOld,"%s\\Plugin.previous.log",folder);
+    sprintf(faultPath,"%s\\Fault.log",folder);
+    sprintf(faultOld,"%s\\Fault.previous.log",folder);
+    sprintf(disablePath,"%s\\XenosBoost360.disable",folder);
+    swprintf(reportDisplay,L"%s/XenosBoost360/Report.txt",displayRoot);
+}
 static DWORD swapEntry=0,swapWords[4]={0};static bool swapReadable=false,swapMatches=false;
 static void delay(DWORD ms) {
     LARGE_INTEGER interval;interval.QuadPart=-static_cast<LONGLONG>(ms)*10000;
@@ -104,9 +127,23 @@ static bool mountStorage() {
     char deviceName[]="\\Device\\Harddisk0\\Partition1";
     ObjectString link={(USHORT)strlen(linkName),(USHORT)sizeof(linkName),linkName};
     ObjectString device={(USHORT)strlen(deviceName),(USHORT)sizeof(deviceName),deviceName};
-    if(ObCreateSymbolicLink(&link,&device)<0)return false;
+    // A temporary homebrew runtime may already have mounted the HDD or USB.
+    // Never replace global aliases owned by another module.
+    ObCreateSymbolicLink(&link,&device);
+    const char* roots[]={"XB360Hdd:","Hdd:","Hdd1:","Usb0:","Usb1:","Usb2:","Usb:"};
+    const wchar_t* labels[]={L"Hdd:",L"Hdd:",L"Hdd1:",L"Usb0:",L"Usb1:",L"Usb2:",L"Usb:"};
     for(int i=0;i<50 && !stopRequested;++i) {
-        if(directory(folder) && directory(titlesPath))return true;
+        for(unsigned j=0;j<sizeof(roots)/sizeof(roots[0]);++j) {
+            char drive[32];sprintf(drive,"%s\\",roots[j]);
+            DWORD attr=GetFileAttributesA(drive);
+            if(attr==INVALID_FILE_ATTRIBUTES || !(attr&FILE_ATTRIBUTE_DIRECTORY))continue;
+            selectStoragePaths(roots[j],labels[j]);
+            if(directory(folder) && directory(titlesPath)) {
+                // Open only our own log in append mode to check write access.
+                FILE* probe=fopen(pluginPath,"ab");
+                if(probe){fclose(probe);return true;}
+            }
+        }
         delay(100);
     }
     return false;
@@ -123,7 +160,7 @@ static FILE* rotating(const char* path,const char* previous) {
     return f;
 }
 static void note(const char* text,DWORD code=0) {
-    FILE* f=rotating("XB360Hdd:\\XenosBoost360\\Plugin.log","XB360Hdd:\\XenosBoost360\\Plugin.previous.log");
+    FILE* f=rotating(pluginPath,pluginOld);
     if(!f)return;
     fprintf(f,"tick_ms=%lu event=%s code=%08lX\n",GetTickCount(),text,code);fflush(f);fclose(f);
 }
@@ -180,7 +217,7 @@ static LONG captureFault(EXCEPTION_POINTERS* exception,DWORD context) {
 static void flushFault() {
     if(InterlockedCompareExchange(&faultReady,1,1)!=1)return;
     FaultRecord copy=fault;InterlockedExchange(&faultReady,0);
-    FILE* f=rotating("XB360Hdd:\\XenosBoost360\\Fault.log","XB360Hdd:\\XenosBoost360\\Fault.previous.log");
+    FILE* f=rotating(faultPath,faultOld);
     if(!f)return;
     fprintf(f,"tick_ms=%lu exception=%08lX address=%08lX title_id=%08lX context=%s dump=unavailable\n",
         GetTickCount(),copy.code,copy.address,copy.title,copy.context==1?"resident_worker":"native_ui");
@@ -196,9 +233,9 @@ static bool exportReport(DWORD title,const TitleInfo& info,const xenosboost360::
         swapEntry,swapReadable,swapMatches,swapWords[0],swapWords[1],swapWords[2],swapWords[3]);
     if(!xenosboost360::titleConfigurationPath(titlesPath,title,titlePath))return false;
     xenosboost360::ReportSource sources[]={
-        {"Plugin.log","XB360Hdd:\\XenosBoost360\\Plugin.log"},{"Plugin.previous.log","XB360Hdd:\\XenosBoost360\\Plugin.previous.log"},
+        {"Plugin.log",pluginPath},{"Plugin.previous.log",pluginOld},
         {"Session log",logPath},{"Previous session log",oldPath},{"Title metadata",metaPath},{"Previous title metadata",metaOld},
-        {"Fault.log","XB360Hdd:\\XenosBoost360\\Fault.log"},{"Fault.previous.log","XB360Hdd:\\XenosBoost360\\Fault.previous.log"},
+        {"Fault.log",faultPath},{"Fault.previous.log",faultOld},
         {"Global settings",settingsPath},{"Current title settings",titlePath}};
     return xenosboost360::exportDiagnosticReport(reportPath,summary,sources,sizeof(sources)/sizeof(sources[0]));
 }
@@ -210,7 +247,7 @@ static bool readExecution(ExecutionFn fn,DWORD id,ExecutionId& result) {
     } __except(EXCEPTION_EXECUTE_HANDLER){return false;}
 }
 enum UiKind { ToastJob,MenuJob };
-enum UiPage { OverviewPage,GraphicsPage,PerformancePage,PerformanceInfoPage,MorePage,ScopePage,DiagnosticsPage };
+enum UiPage { GuideEntryPage,OverviewPage,GraphicsPage,PerformancePage,PerformanceInfoPage,MorePage,ScopePage,DiagnosticsPage };
 enum MenuAction { NoAction,ToggleRequest,NextQuality,NextProfile,ToggleNotifications,
     ToggleScope,ResetTitle,ExportReport,OpenOverview,OpenGraphics,OpenPerformance,
     OpenPerformanceInfo,OpenMore,OpenScope,OpenDiagnostics };
@@ -234,7 +271,12 @@ static DWORD nativeUiBody() {
     wchar_t message[1024];LPCWSTR buttons[3];MenuAction actions[3];
     DWORD buttonCount=3,defaultButton=2;
     const wchar_t* scope=job.global?L"GLOBAL DEFAULTS":L"THIS TITLE";
-    if(job.page==GraphicsPage) {
+    if(job.page==GuideEntryPage) {
+        swprintf(message,L"XenosBoost360 settings\nSelect XenosBoost360 with A to open settings, or Back to dismiss.\nNative Media blade registration is not available in this build.");
+        buttons[0]=L"XenosBoost360";actions[0]=OpenOverview;
+        buttons[1]=L"Back";actions[1]=NoAction;
+        buttonCount=2;defaultButton=0;
+    } else if(job.page==GraphicsPage) {
         swprintf(message,L"Editing: %s\nTitle: %s (%08lX)\nAA request: %s | Filter quality: %s\nActual game AA: UNAVAILABLE (no render adapter).\nChanges save to the selected scope.",
             scope,job.info.displayName,job.title,job.cfg.enabled?L"On":L"Off",job.cfg.quality==xenosboost360::Low?L"Low":job.cfg.quality==xenosboost360::High?L"High":L"Medium");
         buttons[0]=job.cfg.enabled?L"Request AA Off":L"Request AA On";actions[0]=ToggleRequest;
@@ -266,9 +308,9 @@ static DWORD nativeUiBody() {
         else wcscpy(cpu,L"Unavailable");
         if(job.info.temperatures.validMask&2)swprintf(gpu,L"%u.%02u C",job.info.temperatures.centiC[1]/100,job.info.temperatures.centiC[1]%100);
         else wcscpy(gpu,L"Unavailable");
-        swprintf(message,L"Title: %s (%08lX)\nOutput: %lux%lu | Free RAM: %lu MiB\nCPU: %s | GPU: %s (SMC readings unverified on hardware)\nGame FPS / internal resolution / GPU time: unknown.\nEditing notifications: %s\nReport: %s\nExport destination: Hdd:/XenosBoost360/Report.txt\nA report is a log snapshot, not a crash dump.",
+        swprintf(message,L"Title: %s (%08lX)\nOutput: %lux%lu | Free RAM: %lu MiB\nCPU: %s | GPU: %s (SMC readings unverified on hardware)\nGame FPS / internal resolution / GPU time: unknown.\nEditing notifications: %s\nReport: %s\nExport destination: %s\nA report is a log snapshot, not a crash dump.",
             job.info.displayName,job.title,job.info.width,job.info.height,job.info.availableRam/(1024UL*1024UL),cpu,gpu,scope,
-            job.reportState==1?L"Saved":job.reportState==2?L"Export failed":L"Not exported in this session");
+            job.reportState==1?L"Saved":job.reportState==2?L"Export failed":L"Not exported in this session",reportDisplay);
         buttons[0]=L"Export report";actions[0]=ExportReport;
         buttons[1]=job.cfg.notifications?L"Notifications Off":L"Notifications On";actions[1]=ToggleNotifications;
         buttons[2]=L"Back";actions[2]=OpenMore;
@@ -320,7 +362,8 @@ static DWORD workerBody() {
     delay(1500);
     if(stopRequested || !supportedKernel() || !mountStorage())return 0;
     note("plugin_auto_start");
-    if(exists("XB360Hdd:\\XenosBoost360\\XenosBoost360.disable")){note("disabled_by_marker");return 0;}
+    note(folder);
+    if(exists(disablePath)){note("disabled_by_marker");return 0;}
     if(exists(runningPath))note("previous_session_interrupted_or_rebooted");
     FILE* runningMarker=fopen(runningPath,"wb");
     if(runningMarker){fputs("resident_session\n",runningMarker);fclose(runningMarker);}
@@ -355,7 +398,7 @@ static DWORD workerBody() {
     TitleSession session;LaunchToastGate launchToast;
     DWORD lastGuideFlags=0xFFFFFFFF;unsigned menuDispatchAttempts=0;
     while(!InterlockedCompareExchange(&stopRequested,0,0)) {
-        if(exists("XB360Hdd:\\XenosBoost360\\XenosBoost360.disable"))break;
+        if(exists(disablePath))break;
         DWORD now=GetTickCount(),id=currentTitle();bool running=loaderState()==5 && id!=0;
         observedTitle=id;flushFault();
         if(session.observe(id,running)) {
@@ -434,10 +477,11 @@ static DWORD workerBody() {
         }
         bool guideOpen=guideFlags==7;
         if(gate.observe(guideOpen,uiThread!=0 || menuPending,cfg.openOnGuide)) {
-            menuPending=true;menuPage=OverviewPage;editGlobal=false;menuAt=now;menuDispatchAttempts=0;
+            menuPending=true;menuPage=GuideEntryPage;editGlobal=false;menuAt=now;menuDispatchAttempts=0;
             note("guide_open_detected",id);inspectGuideEnvironment();
         }
         if(!running){menuPending=false;delay(100);continue;}
+        if(menuPending && menuPage==GuideEntryPage && !guideOpen)menuPending=false;
         // Do not dispatch into a title while it is still initializing.
         if(!uiThread && now-stableSince>=1500) {
             if(menuPending && cfg.openOnGuide && now-menuAt>=350) {

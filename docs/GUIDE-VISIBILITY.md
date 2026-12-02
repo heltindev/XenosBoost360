@@ -24,3 +24,7 @@ The resident now records `guide_native_row_not_registered`, Guide state changes 
 Public research references: [XAM export catalog](https://github.com/emoose/xbox-reversing/blob/master/x360_imports.py), [Guide resource research](https://github.com/Trinculo54/XB360_DASH). These identify candidate APIs/resources, not a verified insertion point.
 
 Next: build with VS2010/XDK, collect Plugin.log on the real console with GodStix active, identify the Media blade parent scene and verified UI-thread lifecycle, then implement additive registration and activation. Source changes are uncompiled until the XDK machine is available.
+
+## Cross-runtime target and selector fallback
+
+RGH/JTAG and temporary Bad Update/ABadAvatar sessions on 17559 are target environments. The latter requires an already working compatible resident loader each session. Source now supports existing USB storage aliases when HDD is unavailable and a default-focused XenosBoost360 selector before settings. The actual Media blade row and native activation callback remain unimplemented: no verified scene ownership/insertion contract has been established. Do not claim GodStix coexistence or universal console support. Validate both runtime types and HDD/USB independently.
