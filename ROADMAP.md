@@ -13,6 +13,6 @@
 - [ ] Validate offline on real hardware before releasing any XEX.
 
 - [x] Implement portable title diagnostics and bounded log rotation.
-- [ ] Run diagnostics tests and compile-check Xbox title probe.
+- [x] Run diagnostics tests (VS2010 x86) and compile-check Xbox title probe (Xbox SDK PowerPC; object only).
 - [ ] Integrate diagnostics worker, storage and real title lifecycle events on Xbox 360.
 - [ ] Connect verified renderer metrics and game metadata to diagnostics.
