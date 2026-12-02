@@ -40,7 +40,7 @@ It now also tracks Forza Horizon as the user's main visual reference, the other 
 ## Interface and notifications (4/7)
 - [x] Native XShowMessageBoxUI configuration dialog in the demo.
 - [x] Native notification code: demo Off by default; resident loading toast automatic and On by default, dispatched on a title thread. Delivery untested.
-- [ ] Add XenosBoost360 to the Xbox Guide.
+- [ ] Add XenosBoost360 to the Xbox Guide. User-reported missing entry on 2026-12-02; see [Guide visibility investigation](docs/GUIDE-VISIBILITY.md).
 - [ ] Toggle AA during other games.
 - [x] Automatic save/load of demo settings, validation, temporary-file replacement and last-known-good backup recovery.
 - [ ] Validate native notification ABI, eligible thread and visible delivery on hardware.
@@ -151,9 +151,15 @@ Dependencies: verified presentation observation; internal target identification;
 
 Acceptance: reproducible and independently checked measurements, truthful metric labels, no significant observer-induced performance regression, and no fabricated values.
 
-### P2 — Xbox Guide XUI integration
+### P2 — Xbox Guide XUI integration (user-reported visibility issue; prioritize diagnosis now)
 
-Dependencies: P0 native UI validation and confirmed XAM/XUI lifecycle. This is distinct from the existing Guide-triggered modal.
+Dependencies: P0 native UI validation and confirmed XAM/XUI lifecycle. This is distinct from the existing Guide-triggered modal. The user reports no XenosBoost360 entry; their photo shows GodStix Tools in the Media blade. First establish resident startup and whether the existing modal fires, then implement and test the visible row. Track the following incident separately from the original 44-task count:
+
+- [ ] Collect startup toast, resident logs and report (if present), exact installed XEX, kernel and DashLaunch slot; distinguish failed loading from missing UI registration.
+- [ ] Inspect the Media/Settings blade extension mechanism and coexistence with the visible GodStix entry using authorized local resources; do not assume GodStix implementation details from the photo.
+- [ ] Confirm a persistent `XenosBoost360` row is visible and selectable with A, opens settings, and returns with B without disturbing stock entries or GodStix.
+- [ ] Retest from dashboard and a running game; record screenshots and logs for repeated Guide opens.
+
 
 - [ ] Research an authorized non-destructive extension point and resource lifecycle for kernel 17559; confirm compatibility with stock Guide navigation and other plugins before selecting an approach.
 - [ ] Prototype an isolated XUI page/entry with native controller focus, back action, safe registration and failure fallback. Do not replace existing Guide resources blindly.

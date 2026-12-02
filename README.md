@@ -34,7 +34,9 @@ Expected behavior on the supported console, **still awaiting hardware validation
 6. Open **More / close → Diagnostics / report → Export report** to save `Hdd:/XenosBoost360/Report.txt`. A successful export is shown in the dialog and logged.
 7. Selecting AA On, Performance or Quality saves a request. **It does not change game graphics, resolution or FPS.**
 
-The menu is a Guide-triggered native dialog, not an embedded row inside the original Guide. Unsupported kernels/storage failures can stop startup. Native UI, sensors and long sessions still need console testing.
+**Console feedback (2026-12-02):** the user reports that XenosBoost360 does not appear in the Xbox Guide. The supplied photograph shows a visible `GodStix Tools: conectado` row in the Media blade, but no XenosBoost360 entry. Plugin loading and modal delivery remain unconfirmed. The desired behavior is a persistent, selectable native Guide row, not just an automatically opened modal. See [Guide visibility investigation](docs/GUIDE-VISIBILITY.md).
+
+The menu is currently a Guide-triggered native dialog, not an embedded row inside the original Guide. Unsupported kernels/storage failures can stop startup. Native UI, sensors and long sessions still need console testing.
 
 ## 🖥️ Requirements
 

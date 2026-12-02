@@ -64,7 +64,7 @@ The current profiles save preferences only. No frame interpolation or universal 
 - [ ] Apply the filter while preserving GPU state; default to bypass for unknown combinations.
 
 ## P1: interactive plugin and diagnostics
-- [ ] Add a non-destructive Xbox Guide XUI entry with verified lifecycle.
+- [ ] **Priority UI issue:** user reports no visible XenosBoost360 entry on Xbox Guide (2026-12-02). Diagnose resident startup and modal delivery, then add a non-destructive, selectable native Guide row with verified lifecycle; see [Guide visibility investigation](docs/GUIDE-VISIBILITY.md).
 - [ ] Validate native notification ABI/thread/delivery on the target kernel.
 - [ ] Integrate the implemented native per-title editor as an embedded Guide XUI page/entry.
 - [ ] Measure actual game frame pacing, isolated GPU cost and internal resolution.
