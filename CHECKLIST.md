@@ -284,6 +284,6 @@ Hardware matrix (all pending):
 
 - [x] Owner hardware evidence: v1.1.1 attach, worker, log writes and one complete run confirmed.
 - [x] Source: separate deferred one-shot native dialog test and bounded Guide polling without global XUI filter.
-- [ ] Build and run portable tests.
+- [x] Build and run portable tests at `80f3bbc`: nine suites passed; Retail unencrypted DLL format verified, 69,632 bytes. No hardware UI delivery confirmed.
 - [ ] Verify native dialog, A/B and compatibility on hardware.
 - [ ] Actual embedded Media row remains pending verified stock HUD lifecycle integration.
