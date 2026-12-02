@@ -64,7 +64,7 @@ public:
             status_=status; requested_=requested;
             return write(now,"title_observed",id,0,requested,label(status),0,0,-1,0) && ok;
         }
-        if (status_ != status || requested_ != requested) {
+        if (status_ != status || requested_ != static_cast<int>(requested)) {
             status_=status; requested_=requested;
             ok = write(now,"state_changed",id,now-start_,requested,label(status),0,0,-1,0);
         }
