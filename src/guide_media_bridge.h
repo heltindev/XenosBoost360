@@ -20,7 +20,7 @@ typedef HRESULT (APIENTRY *PropId)(HXUIOBJ,LPCWSTR,DWORD*);
 typedef HRESULT (APIENTRY *PropSet)(HXUIOBJ,DWORD,DWORD,const XUIElementPropVal*);
 typedef void (APIENTRY *PropLife)(XUIElementPropVal*);
 typedef HRESULT (APIENTRY *PropString)(XUIElementPropVal*,LPCWSTR);
-static Create create;static Object destroy,unlink;static Pair add;
+static Create create;static Object destroy,unlinkElement;static Pair add;
 static Id id;static Child child;static Valid valid;static Bounds bounds;
 static Position position;static Outer outer;static Send send;
 static PropId propId;static PropSet propSet;static PropLife construct,destruct;
@@ -28,7 +28,7 @@ static PropString propString;
 static bool bind() {
 #define XB_UI(type,name,ordinal) name=(type)resolve("xam.xex",ordinal);if(!name)return false
     XB_UI(Create,create,0x325);XB_UI(Object,destroy,0x326);
-    XB_UI(Object,unlink,0x384);XB_UI(Pair,add,0x328);
+    XB_UI(Object,unlinkElement,0x384);XB_UI(Pair,add,0x328);
     XB_UI(Id,id,0x32E);XB_UI(Child,child,0x32A);
     XB_UI(Valid,valid,0x368);XB_UI(Bounds,bounds,0x336);
     XB_UI(Position,position,0x3B1);XB_UI(Outer,outer,0x33F);
@@ -105,7 +105,7 @@ extern "C" __declspec(dllexport) HRESULT WINAPI XenosBoostGuideDetach(HXUIOBJ me
     if(!button)return S_FALSE;
     if(!isOwner() || mediaParent!=parent)return E_INVALIDARG;
     if(valid(button)) {
-        HRESULT hr=unlink(button);if(FAILED(hr))return hr;
+        HRESULT hr=unlinkElement(button);if(FAILED(hr))return hr;
         hr=destroy(button);if(FAILED(hr))return hr;
     }
     parent=0;button=0;ownerThread=0;
