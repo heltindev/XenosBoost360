@@ -6,6 +6,19 @@ Compiled does not mean console-validated or game-compatible.
 XenosBoost360 expands the original AA project to image quality and real game performance.
 The original 44-task count below stays separate from the expanded performance backlog.
 
+## Priority: one plugin across games
+
+The user's goal is one DashLaunch installation for different games and engines, with global defaults and optional per-title overrides.
+Example games are validation targets, not a final whitelist. See [broad-compatibility architecture](docs/ARCHITECTURE.md#universal-installation-and-broad-game-compatibility).
+
+- [ ] Validate resident operation across title transitions with one installed plugin.
+- [ ] Develop a reusable final-image AA adapter with runtime capability checks and verify it in distinct engines.
+- [ ] Add global-settings controls to the native menu and retain optional per-title exceptions.
+- [ ] Expand the compatibility matrix across game types and separate unsupported rendering paths from unavailable title-specific features.
+- [ ] Keep exact-build FPS/resolution/native-renderer modules inside the same plugin; no universal 60 FPS or 4x MSAA claim.
+
+The current resident has no game render adapter; broad filtering support remains pending.
+
 ## Real FPS and performance
 
 See [PERFORMANCE-CHECKLIST.md](docs/PERFORMANCE-CHECKLIST.md) for exact dependencies and acceptance criteria.

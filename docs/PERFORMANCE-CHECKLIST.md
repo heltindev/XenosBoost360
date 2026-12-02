@@ -3,6 +3,8 @@
 Updated 2026-12-02. XenosBoost360 targets a real Xbox 360 with RGH/JTAG and DashLaunch.
 Goal: more real rendered frames and steadier delivery, with explicit image-quality tradeoffs.
 There is no frame interpolation, universal 60 FPS switch or measured FPS gain in this build.
+Installation goal: one resident DashLaunch plugin across games, with global defaults and optional title overrides; see [broad compatibility](ARCHITECTURE.md#universal-installation-and-broad-game-compatibility).
+Exact-build performance modules should be integrated into that same plugin. A shared image-filter path does not establish generic FPS-cap, resolution or engine-setting edits.
 
 ## Available plugin controls
 

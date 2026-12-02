@@ -10,6 +10,9 @@ Do not add these research items to the existing completion percentage or treat a
 The resident DLL has startup, native UI requests, settings and diagnostics, but **no game render adapter**.
 The directional FXAA-style filter only processes the standalone demo.
 The essential missing work is obtaining the right game resources at the right time, processing them and restoring GPU state.
+The user's priority is a shared filter path across games and engines, using one DashLaunch installation and global defaults.
+Use the first verified title as a development fixture, then prove the same adapter in distinct engines; the reference list is not the final supported-title whitelist.
+See [broad-compatibility tasks](ARCHITECTURE.md#universal-installation-and-broad-game-compatibility). Resource-specific/native-renderer techniques still need separate validated integration.
 
 ## Where each technique has to run
 

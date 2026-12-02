@@ -4,6 +4,10 @@ Updated 2026-12-02. **22/44 tasks implemented (50%)** by task count, not complex
 Checked means implemented and locally tested or compiled in the stated scope.
 No console test has been performed. Demo features do not imply game support.
 
+**User goal: one DashLaunch plugin for broad support across games and engines.**
+Prioritize a reusable final-image AA adapter, global defaults and optional title overrides; see the [universal-plugin tasks](docs/ARCHITECTURE.md#universal-installation-and-broad-game-compatibility).
+Known games are initial validation targets. Generic rendering compatibility and exact-build FPS/resolution/native-AA patches must be tracked separately; neither is currently implemented for games.
+
 Project name: **XenosBoost360** (formerly XenosAA), covering image quality and real FPS.
 See the [performance implementation checklist](docs/PERFORMANCE-CHECKLIST.md) for the added scope:
 FPS-cap/frame-pacing patches, lower internal resolution, reduced shadows/native AA/motion blur, measured presets, separate overclock research and stock-console notes.

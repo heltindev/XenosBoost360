@@ -3,8 +3,20 @@
 **Native PowerPC plugin for a real Xbox 360 with RGH/JTAG and DashLaunch.**
 Current target: kernel **2.0.17559.0**, with an internal HDD for settings and logs.
 This is console software; desktop tests check portable logic and do not emulate an Xbox 360.
-XenosBoost360 (formerly XenosAA) aims to improve image quality and real FPS through verified per-game adapters.
+XenosBoost360 (formerly XenosAA) aims to provide one DashLaunch installation with broad game compatibility, shared image filtering where technically supported, and verified per-game performance improvements.
 Repository: [heltindev/XenosBoost360](https://github.com/heltindev/XenosBoost360).
+
+## Universal-plugin goal
+
+Install the resident plugin once in DashLaunch and keep it available across game launches, using global defaults and optional per-title overrides.
+The goal covers different genres and engines; the example games in the checklists are validation targets, not a final supported-title whitelist.
+
+The first rendering priority is a reusable final-image filter path that can validate compatible resources across multiple games without requiring a separate patch for every title.
+This is planned research: there is no game framebuffer adapter today and no claim of compatibility with every game.
+FPS unlocking, internal-resolution changes, native MSAA/AF and other engine-level edits still need validated title/build support.
+Optional per-title modules should remain inside the same installed plugin; players should not need a separate XEX plugin for each game.
+Original Xbox backward compatibility, emulators and homebrew require their own validation because their presentation paths may differ.
+See the [architecture and broad-compatibility tasks](docs/ARCHITECTURE.md#universal-installation-and-broad-game-compatibility).
 
 ## Current status
 
