@@ -16,6 +16,7 @@ The essential missing work is obtaining the right game resources at the right ti
 | Technique | Main target | Required integration | Proposed priority |
 | --- | --- | --- | --- |
 | Existing FXAA-style filter | Visible edges in the rendered scene | Verified color-buffer access and a post-process GPU pass | First game renderer |
+| Native MSAA 2x/4x plus selective post-processing | Geometry coverage and suitable cutout materials | Title-specific multisampled color/depth targets, correct resolves and compatible shader passes | Measured research after the first game renderer |
 | Mipmaps + anisotropic filtering | Minified/oblique texture detail: road, floor, wall | Original texture mip chains and relevant material sampler states before drawing | First title-specific texture experiment |
 | SMAA 1x | Better spatial edge reconstruction with configurable detail preservation | Color buffer, intermediate resources, lookup textures and multiple GPU passes | After the basic game filter works |
 | Temporal AA / SMAA T2x | Temporal shimmer and subpixel detail | Jittered rendering, history, valid reprojection data and history rejection | Advanced title-specific research |
@@ -25,6 +26,29 @@ The essential missing work is obtaining the right game resources at the right ti
 | Depth of field | Artistic focus/blur | Verified depth, focus model and HUD separation | Optional visual effect, not AA |
 
 These are engineering priorities, not measured performance rankings.
+
+## Visual targets supplied by the user
+
+**Forza Horizon (2012, Xbox 360) is the user's preferred visual reference**, especially the clean distant scenery compared with GTA V.
+This records a visual preference, not a measured ranking or a promise to reproduce another game's renderer.
+
+| Reference game | What to inspect | Research task |
+| --- | --- | --- |
+| Forza Horizon (2012) | Car silhouettes, fences, foliage, road detail and distant mountains while driving | Study the documented combination of MSAA, selective post-processing and coverage; evaluate whether a supported title can use a similar combination |
+| Halo: Reach | Distant structures and stability during camera motion | Study the documented temporal approach and inspect ghosting/detail loss; do not equate it with simply blending two arbitrary frames |
+| Crysis 3 | Fine vegetation, fences and geometric edges | Verify the Xbox 360 build's exact AA path before using SMAA/Edge AA as a historical attribution |
+| Red Dead Redemption; Gears of War 3 | Foliage, cutout fences and thin distant detail | Determine material type and actual AA/coverage behavior; alpha-to-coverage use remains unverified here |
+| Forza Motorsport 4 | Asphalt, silhouettes and horizon, separately for races/replays/time trials | Verify MSAA per mode, AF and any DoF; do not assume fixed 4x MSAA across the game |
+| Halo 4; Gears of War: Judgment | User-supplied examples of a clean image | Capture reference scenes and verify platform-specific AA before assigning an algorithm or equating them with Forza Horizon |
+| Grand Theft Auto V | User-reported shimmer in wires, fences, buildings and foliage | Use as a practical comparison target; investigate geometry, texture, shader and temporal aliasing separately |
+
+- [ ] Record exact Xbox 360 game build/TU, gameplay mode, scene, camera route, output mode and capture/scaling settings for each reference.
+- [ ] Capture still frames and camera-motion sequences at native capture resolution with minimal compression; keep TV sharpening/scaling documented.
+- [ ] Use gameplay captures for the main target; evaluate replay/photo modes separately.
+- [ ] Compare each supported game's plugin Off/On in the same scene; a cross-game comparison cannot isolate the effect of one AA method.
+- [ ] Score edge stability, foliage flicker, road texture detail, ghosting, blur and HUD readability alongside frame times and memory cost.
+
+Acceptance: a reproducible visual reference set and per-title A/B evidence, with unsupported technique attributions still labelled as research.
 
 ## P0 - Working game render adapter
 
@@ -81,6 +105,20 @@ Acceptance: all passes run in the supported game adapter, with matched visual ca
 SMAA 1x is spatial: it cannot guarantee preservation of a subpixel wire that was never sampled into the input frame.
 Do not present SMAA T2x as merely a stronger 1x preset.
 
+## P2/P3 - Native MSAA and selective post-processing research
+
+- [ ] Identify the supported title's original color/depth multisample layout and compatible shader/render passes.
+- [ ] Research Original/2x/4x native MSAA only where targets, depth, tiling, resolves and post-processing can be adapted together.
+- [ ] Budget eDRAM use, tiling/resolve work, bandwidth and frame time before enabling a higher sample count.
+- [ ] Evaluate a measured MSAA + post-process combination; select the passes that benefit instead of blindly stacking filters on the final image.
+- [ ] Pair alpha-to-coverage only with the suitable multisampled cutout draws described below.
+- [ ] Restore original resources/settings on disable or title transitions; bypass unsupported render paths.
+- [ ] Compare this path with cheaper spatial AA and the Performance profile's reduced native-AA option in the same game.
+
+Acceptance: confirmed native multisampling in a named game build, correct image/HUD and measured quality/cost.
+This requires integration during rendering; a final-image filter cannot recreate the game's original multisample coverage.
+Do not advertise global 4x MSAA, universally alias-free distant scenery or simultaneous free FPS gains.
+
 ## P3 - Temporal AA / SMAA T2x
 
 - [ ] Determine whether the game already applies temporal AA or camera jitter.
@@ -125,6 +163,7 @@ SSAA is not just a screen-output setting. DoF can hide detail by blurring it, bu
 
 | Example | Evidence and qualification |
 | --- | --- |
+| Forza Horizon (2012) | Lead rendering engineer Andy Sage describes 4x MSAA with FXAA and alpha-to-coverage in the developer interview preserved below. He also describes FXAA on non-MSAA intermediate targets. The original interview was unavailable during this review; the mirror is a preserved transcript, not a Playground publication. This supports studying a combined renderer approach, not a universal final-frame toggle. |
 | Halo: Reach | Chris Tchou's developer interview describes alternate-frame projection offsets and selective temporal blending. The original Eurogamer page was unavailable during this review; a preserved interview transcript is linked below. It is not evidence of a reusable DashLaunch filter. Do not describe the beta's reported ghosting bug as an unchanged limitation of every final build. |
 | Star Wars: The Force Unleashed II | Developer-authored SIGGRAPH 2011 course material identifies DLAA in this game and discusses Xbox 360/PS3 implementations. This is a documented example beyond the supplied list. |
 | CryENGINE 3 / Crysis 2-era technology | Tiago Sousa's SIGGRAPH course section describes temporal jitter/history/reprojection and PS3/Xbox 360 results. The later SMAA paper also demonstrates Crysis 2 integration, but its illustrated measurements are on a PC GPU: do not relabel those as shipping Xbox 360 results. |
@@ -132,9 +171,12 @@ SSAA is not just a screen-output setting. DoF can hide detail by blurring it, bu
 | Gears of War 2/3 + SpeedTree + ATOC | The precise supplied combination was not established from primary material reviewed here. It remains unverified; general Xenos/engine support does not prove a game's use. |
 | Forza Motorsport 3/4: fixed 4x MSAA, high AF and horizon DoF | The exact supplied combination and values across modes were not established from primary material reviewed here. Record title/mode-specific evidence before claiming them. |
 | Red Dead Redemption: ATOC vegetation and telegraph wires | The precise supplied attribution was not established from primary material reviewed here. Do not conflate cutout foliage coverage, geometric wires and final-image AA. |
+| Halo 4; Gears of War: Judgment; GTA V comparison | Added as user-supplied visual references. Exact Xbox 360 AA variants and the claim that the visual difference is entirely MSAA versus FXAA remain to be verified; content, sampling, LOD and presentation also need investigation. |
 
 ## References
 
+- Forza Horizon developer interview original URL (unavailable at review): https://www.eurogamer.net/articles/digitalfoundry-the-making-of-forza-horizon
+- Preserved interview with Playground's developers (see Andy Sage's AA answers; not an official studio publication): https://gamrconnect.vgchartz.com/thread/143398/update-halo-truck-leads-forza-horizon-december-ign-car-pack/23/
 - Official SMAA author page and paper: https://www.iryoku.com/smaa/
 - SMAA implementation/integration instructions, including Xbox 360 render-target notes: https://github.com/iryoku/smaa/blob/master/SMAA.hlsl
 - Developer-authored SIGGRAPH AA course (DLAA and CryENGINE sections): https://www.iryoku.com/aacourse/downloads/Filtering-Approaches-for-Real-Time-Anti-Aliasing.pdf

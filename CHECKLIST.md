@@ -12,6 +12,7 @@ This expanded scope is not included in the historical 22/44 AA foundation count.
 
 For distant textures, foliage, thin wires and additional AA techniques, see the [image-quality implementation checklist](docs/IMAGE-QUALITY-CHECKLIST.md).
 That expanded backlog covers game integration, mipmaps/AF, SMAA 1x/T2x, alpha coverage, SSAA and optional DoF. It is not counted in the 44-task percentage; those new effects are not implemented in the resident plugin.
+It now also tracks Forza Horizon as the user's main visual reference, the other supplied games as capture/research targets, and title-specific native MSAA plus post-processing experiments. Exact historical techniques remain qualified by evidence; these additions are pending research.
 
 ## Project foundation (5/6)
 - [x] Project structure.

@@ -63,6 +63,8 @@ See [IMAGE-QUALITY-CHECKLIST.md](docs/IMAGE-QUALITY-CHECKLIST.md) for dependenci
 - [ ] Research temporal jitter/history/reprojection for supported titles; SMAA T2x is not a simple 1x preset.
 - [ ] Evaluate alpha-to-coverage only for compatible MSAA cutout-material paths, then additional transparency sampling if affordable.
 - [ ] Restrict SSAA to a measured experiment; keep DoF optional and separate from AA.
+- [ ] Build the user's reference-capture set, prioritizing Forza Horizon (2012) and comparing distant detail with GTA V; verify techniques per title/mode.
+- [ ] Research title-specific native MSAA 2x/4x with selective post-processing and suitable coverage, budgeting resources and FPS cost before implementation.
 
 ## P2: compatibility and publication
 - [ ] Test the six-game matrix in the checklist, other plugins and prolonged sessions.
