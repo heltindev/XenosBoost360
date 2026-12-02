@@ -64,7 +64,7 @@ It now also tracks Forza Horizon as the user's main visual reference, the other 
 - [ ] Advanced crash diagnosis/dumps. Best-effort worker/UI exception code/address records and an interrupted-session marker are implemented; full dumps, hard hangs and fault recovery remain pending.
 
 ## Testing and publication (1/7)
-- [x] Six automated desktop suites covering settings, diagnostics, scoped configuration/recovery/reset, UI/session policy, temperature/name decoding and bounded report export.
+- [x] Seven automated desktop suites covering settings, diagnostics, scoped configuration/recovery/reset, UI/session policy, temperature/name decoding and bounded report export.
 - [ ] Test the demo on Xbox 360.
 - [ ] Test the resident DLL.
 - [ ] Test coexistence with other plugins.
@@ -102,7 +102,8 @@ All console-facing behavior above is compiled but not hardware-validated.
 ## Native Media button bridge (outside original 44 tasks)
 
 - [x] Source: create a native XuiButton and route its XN_PRESS to the existing settings worker via a session token, when a compatible Guide host calls the bridge.
-- [ ] Verify corrected export container build and exported ABI on hardware; local probe compiled without IM1034/IM1040.
+- [x] Correct missing export container (IM1034/IM1040); experimental SDK build at `cb1cdd7` produced neither warning. Four bridge symbols listed in generated import library; seven portable suites passed. Normal build also passed Retail DLL inspection.
+- [ ] Verify exported ABI at runtime on Xbox 360.
 - [x] Source: scene-ready callback discovers Media Tab3 and a free row; native reciprocal Up/Down reachability guard.\n- [ ] Install a verified stock Guide lifecycle/event host adapter; callback is not yet invoked automatically by the resident.\n- [ ] Validate actual controller focus and A/B behavior on console.
 - [ ] Test stock Media blade with and without GodStix on RGH and temporary exploit runtimes.
 
