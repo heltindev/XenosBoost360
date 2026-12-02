@@ -16,4 +16,11 @@ Press the center Xbox button. A persistent selectable "XenosBoost360" entry shou
 5. Test dashboard and in-game Guide, repeat open/close, title transitions and coexistence with GodStix. Capture screenshots and logs.
 
 ## Acceptance
-A visible native row opens XenosBoost360 settings without breaking navigation or other plugins. Confirm with real-console evidence. The existing Guide-triggered modal is not equivalent. No fix, binary change or new release is claimed by this note.
+A visible native row opens XenosBoost360 settings without breaking navigation or other plugins. Confirm with real-console evidence. The existing Guide-triggered modal is not equivalent. No native-row fix or new release is claimed by this note.
+
+## Source-level follow-up
+The resident now records `guide_native_row_not_registered`, Guide state changes and a read-only environment probe at startup and detected Guide opens. The probe mask (hex) identifies HUD module (01), HUD skin module (02), and named XAM exports XuiCreateObject (04), XuiElementAddChild (08), XuiElementGetChildById (10), XuiSceneCreate (20), XuiSendMessage (40). Export discovery does not establish the UI thread, parent scene, ABI or coexistence. Guide state bits are title running (1), system UI active (2), Guide-button origin (4). Menu dispatch/completion codes are logged separately, and a failed thread dispatch is retried at most once per request. No memory patches, XUI object creation or registration occur.
+
+Public research references: [XAM export catalog](https://github.com/emoose/xbox-reversing/blob/master/x360_imports.py), [Guide resource research](https://github.com/Trinculo54/XB360_DASH). These identify candidate APIs/resources, not a verified insertion point.
+
+Next: build with VS2010/XDK, collect Plugin.log on the real console with GodStix active, identify the Media blade parent scene and verified UI-thread lifecycle, then implement additive registration and activation. Source changes are uncompiled until the XDK machine is available.

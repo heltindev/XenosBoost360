@@ -65,6 +65,21 @@ static PVOID resolve(const char* name,DWORD ordinal) {
     if(XexGetModuleHandle(name,&module)!=0 || !module)return 0;
     return XexGetProcedureAddress(module,ordinal,&p)==0?p:0;
 }
+static void note(const char* text,DWORD code);
+// Read-only Guide discovery. Export availability is not a registered row or a valid UI-thread context.
+static void inspectGuideEnvironment() {
+    HANDLE hud=0,skin=0;
+    DWORD mask=0;
+    if(XexGetModuleHandle("hud.xex",&hud)==0 && hud)mask|=1;
+    if(XexGetModuleHandle("huduiskin.xex",&skin)==0 && skin)mask|=2;
+    // XAM export names are catalogued in emoose/xbox-reversing (x360_imports.py).
+    if(resolve("xam.xex",0x325))mask|=4;  // XuiCreateObject
+    if(resolve("xam.xex",0x328))mask|=8;  // XuiElementAddChild
+    if(resolve("xam.xex",0x32A))mask|=16; // XuiElementGetChildById
+    if(resolve("xam.xex",0x357))mask|=32; // XuiSceneCreate
+    if(resolve("xam.xex",0x35F))mask|=64; // XuiSendMessage
+    note("guide_environment_probe",mask);
+}
 static bool supportedKernel() {
     const KernelVersion* k=(const KernelVersion*)resolve("xboxkrnl.exe",344);
     return k && k->major==2 && k->minor==0 && k->build==17559 && k->qfe==0;
@@ -320,6 +335,8 @@ static DWORD workerBody() {
     SmcFn smc=(SmcFn)resolve("xboxkrnl.exe",41);
     if(!currentTitle || !loaderState){note("required_export_missing");return 0;}
     if(!uiActive || !guideInvoked)note("guide_detection_unavailable");
+    note("guide_native_row_not_registered",0);
+    inspectGuideEnvironment();
     if(!queueNotify)note("native_notifications_unavailable");
     if(!cachedName)note("title_name_cache_unavailable");
     if(!smc)note("temperature_export_unavailable");
@@ -336,6 +353,7 @@ static DWORD workerBody() {
     bool editGlobal=false;int reportState=0;
     TitleInfo info;Temperatures temperatures;DWORD temperatureAt=0;bool haveTemperatureTick=false;
     TitleSession session;
+    DWORD lastGuideFlags=0xFFFFFFFF;unsigned menuDispatchAttempts=0;
     while(!InterlockedCompareExchange(&stopRequested,0,0)) {
         if(exists("XB360Hdd:\\XenosBoost360\\XenosBoost360.disable"))break;
         DWORD now=GetTickCount(),id=currentTitle();bool running=loaderState()==5 && id!=0;
@@ -343,10 +361,11 @@ static DWORD workerBody() {
         if(session.observe(id,running)) {
             activeEpoch=session.epoch();stableSince=now;menuPending=false;menuPage=OverviewPage;
             editGlobal=false;reportState=0;gate.reset();refresh=true;
-            state=State();toastDue=NoPluginToast;
+            state=State();toastDue=NoPluginToast;lastGuideFlags=0xFFFFFFFF;menuDispatchAttempts=0;
         }
         if(jobFinished()) {
             ObDereferenceObject(uiThread);uiThread=0;
+            if(job.kind==MenuJob)note("native_menu_completed",job.result);
             if(job.result!=ERROR_SUCCESS)note("native_ui_cancelled_or_failed",job.result);
             else if(job.kind==ToastJob)note("native_toast_requested",job.toast);
             else if(session.accepts(job.title,jobEpoch) && job.action!=NoAction) {
@@ -398,9 +417,20 @@ static DWORD workerBody() {
         PluginToast changedToast=stateToast(state.confirm(false,false));
         if(changedToast!=NoPluginToast)toastDue=changedToast;
         if(logging && !log.observe(now,id,cfg.enabled,state.status())){logging=false;note("diagnostics_write_failed");}
-        bool guideOpen=running && uiActive && guideInvoked && uiActive() && guideInvoked();
+        DWORD guideFlags=0;
+        if(running) {
+            guideFlags|=1;
+            if(uiActive && uiActive())guideFlags|=2;
+            if(guideInvoked && guideInvoked())guideFlags|=4;
+        }
+        if(lastGuideFlags!=guideFlags) {
+            note("guide_state_changed",guideFlags);
+            lastGuideFlags=guideFlags;
+        }
+        bool guideOpen=guideFlags==7;
         if(gate.observe(guideOpen,uiThread!=0 || menuPending,cfg.openOnGuide)) {
-            menuPending=true;menuPage=OverviewPage;editGlobal=false;menuAt=now;note("guide_open_detected",id);
+            menuPending=true;menuPage=OverviewPage;editGlobal=false;menuAt=now;menuDispatchAttempts=0;
+            note("guide_open_detected",id);inspectGuideEnvironment();
         }
         if(!running){menuPending=false;delay(100);continue;}
         // Do not dispatch into a title while it is still initializing.
@@ -414,7 +444,15 @@ static DWORD workerBody() {
                     ConfigResult titleResult=loadConfiguration(titlePath,override);
                     hasOverride=titleResult==ConfigLoaded || titleResult==ConfigRecovered;
                 }
-                if(!dispatch(MenuJob,id,editing,NoPluginToast,menuPage,editGlobal,&info,hasOverride,reportState))note("native_menu_dispatch_failed");
+                if(dispatch(MenuJob,id,editing,NoPluginToast,menuPage,editGlobal,&info,hasOverride,reportState)) {
+                    note("native_menu_dispatched",id);menuDispatchAttempts=0;
+                } else {
+                    note("native_menu_dispatch_failed",id);
+                    // A transient thread creation failure must not lose the entire Guide request.
+                    // Retry at most once, within the same observed title session.
+                    if(menuDispatchAttempts++==0){menuPending=true;menuAt=now;}
+                    else menuDispatchAttempts=0;
+                }
             } else if(startupDue) {
                 if(!cfg.startupNotification || !cfg.notifications)startupDue=false;
                 else if(dispatch(ToastJob,id,cfg,LoadedToast))startupDue=false;

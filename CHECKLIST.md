@@ -151,11 +151,12 @@ Dependencies: verified presentation observation; internal target identification;
 
 Acceptance: reproducible and independently checked measurements, truthful metric labels, no significant observer-induced performance regression, and no fabricated values.
 
-### P2 — Xbox Guide XUI integration (user-reported visibility issue; prioritize diagnosis now)
+### P0 usability — Xbox Guide XUI integration (user-reported visibility issue; prioritize now)
 
 Dependencies: P0 native UI validation and confirmed XAM/XUI lifecycle. This is distinct from the existing Guide-triggered modal. The user reports no XenosBoost360 entry; their photo shows GodStix Tools in the Media blade. First establish resident startup and whether the existing modal fires, then implement and test the visible row. Track the following incident separately from the original 44-task count:
 
 - [ ] Collect startup toast, resident logs and report (if present), exact installed XEX, kernel and DashLaunch slot; distinguish failed loading from missing UI registration.
+- [ ] Build and validate the new read-only Guide environment/state and menu-dispatch diagnostics; source updated, native build and console evidence pending.
 - [ ] Inspect the Media/Settings blade extension mechanism and coexistence with the visible GodStix entry using authorized local resources; do not assume GodStix implementation details from the photo.
 - [ ] Confirm a persistent `XenosBoost360` row is visible and selectable with A, opens settings, and returns with B without disturbing stock entries or GodStix.
 - [ ] Retest from dashboard and a running game; record screenshots and logs for repeated Guide opens.
