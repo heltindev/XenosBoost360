@@ -299,6 +299,6 @@ Hardware matrix (all pending):
 
 - [x] Analyze Boot(2).log: prior test.1, Guide transitions observed, asynchronous dialog incomplete (997/996); owner reports shortcut/notification failure.
 - [x] Source: explicit GuideMain scene-created adapter, stage/HRESULT logging, attachment ordering and rollback tracking; global filter disabled unless explicitly opted in.
-- [ ] Compile and verify host-only research image.
+- [x] Compile and inspect research SDK image at `8ab31dc`: all nine portable suites passed, five native bridge exports present, no export-container warnings. Stock host not installed; no console-ready release published.
 - [ ] Obtain exact user-owned HUD/skin/XAM files and inspect import/callback lifecycle; no actual stock host installed.
 - [ ] Implement and validate permanent native row, controller selection and coexistence. Do not publish another supposed fix until there is an actual host implementation.
