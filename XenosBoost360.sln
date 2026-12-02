@@ -13,6 +13,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Documentation", "Documentat
         docs\VISUAL-STUDIO-2010.md = docs\VISUAL-STUDIO-2010.md
         docs\ARCHITECTURE.md = docs\ARCHITECTURE.md
         docs\RESEARCH.md = docs\RESEARCH.md
+        docs\GLOSSARIO.md = docs\GLOSSARIO.md
+        docs\TEST-PACKAGE.md = docs\TEST-PACKAGE.md
         docs\PERFORMANCE-CHECKLIST.md = docs\PERFORMANCE-CHECKLIST.md
     EndProjectSection
 EndProject

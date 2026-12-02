@@ -1,5 +1,13 @@
 # Xbox 360 DashLaunch resident plugin
 
+## Em palavras simples
+
+“Residente” é a versão do programa preparada para continuar carregada enquanto você troca de jogo. O DashLaunch inicia esse plugin; ele tenta abrir o menu quando você usa o botão Xbox e guarda preferências e registros no HD.
+
+Essa base foi compilada, mas ainda precisa ser testada no console. Ela ainda não processa a imagem dos jogos nem aumenta FPS. Para copiar os arquivos e preparar um teste, use o [guia de instalação](INSTALL-DASHLAUNCH.md).
+
+As seções seguintes explicam as tarefas em segundo plano e outros detalhes de programação. As siglas estão no [glossário](GLOSSARIO.md).
+
 This is a native PowerPC system DLL for a real Xbox 360 RGH/JTAG console.
 Target kernel: 2.0.17559.0. Current image base: 0x91C00000.
 Build and Retail/unencrypted format checks pass locally. Hardware operation remains unverified.

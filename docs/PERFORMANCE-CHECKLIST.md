@@ -1,5 +1,15 @@
 # Real FPS and performance: implementation checklist
 
+## Em palavras simples
+
+Esta lista reúne o que falta para buscar mais fluidez: medir os quadros reais, verificar a versão do jogo e testar alterações que reduzam trabalho ou removam limites quando isso funcionar corretamente.
+
+O menu já tem preferências Original, Performance e Quality, mas **ainda não aplica mudanças de desempenho aos jogos**. Escolher Performance não aumenta FPS nesta versão. A intenção é reunir os futuros ajustes no mesmo plugin instalado uma vez pelo DashLaunch.
+
+Não há promessa de 60 FPS em todos os jogos. Overclock é apenas uma pesquisa separada. As notas para consoles originais são informações para estudo; o plugin exige RGH/JTAG.
+
+Veja o [plano de desenvolvimento](../ROADMAP.md) para as prioridades e o [glossário](GLOSSARIO.md) para as siglas. Abaixo ficam as tarefas técnicas e os critérios de teste.
+
 Updated 2026-12-02. XenosBoost360 targets a real Xbox 360 with RGH/JTAG and DashLaunch.
 Goal: more real rendered frames and steadier delivery, with explicit image-quality tradeoffs.
 There is no frame interpolation, universal 60 FPS switch or measured FPS gain in this build.

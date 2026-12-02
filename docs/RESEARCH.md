@@ -1,5 +1,11 @@
 # DashLaunch, native UI and Guide research
 
+## Em palavras simples
+
+Este documento reúne fontes consultadas durante o desenvolvimento. Elas ajudam a entender como outros projetos usam o Xbox, mas não comprovam que o XenosBoost360 funciona no console.
+
+Uma técnica existir em outro programa ou em um jogo não significa que já foi implementada aqui. As melhorias de imagem e FPS continuam pendentes, conforme o [plano de desenvolvimento](../ROADMAP.md). Abaixo ficam os links e as decisões técnicas para quem quiser conferir as fontes.
+
 Research reviewed 2026-12-02. References establish implementation patterns, not evidence that XenosBoost360 works on hardware.
 
 | Primary source | Finding used |

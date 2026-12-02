@@ -1,5 +1,13 @@
 # Local build and verification
 
+## Em palavras simples
+
+Compilar é transformar o código do projeto em arquivos que o Xbox 360 pode executar. Este guia é para quem vai gerar esses arquivos no computador; quem já recebeu o pacote de teste pode seguir o [guia de instalação](INSTALL-DASHLAUNCH.md).
+
+São geradas duas versões: o **plugin**, que o DashLaunch carrega, e a **demonstração**, aberta como aplicativo separado. As pastas `Resident` e `Demo` identificam qual é qual. A compilação não instala nada automaticamente no console.
+
+Os testes do PC verificam partes do código e os arquivos gerados. Eles não comprovam que o plugin funciona no Xbox nem que melhora gráficos ou FPS. Os requisitos, comandos e caminhos completos estão abaixo. Consulte o [glossário](GLOSSARIO.md) para as siglas.
+
 Requirements: a legally obtained XDK (tested with 21256), XEDK environment variable, and Visual Studio 2010 VC desktop tools.
 No SDK, runtime keys, generated XEX or third-party tool binaries are committed.
 
@@ -48,9 +56,10 @@ The resident starts automatically when loaded by DashLaunch; no diagnostics.enab
 
 - Release/RGH/Demo/XenosBoost360.xex: standalone candidate; launch manually as an app.
 - Release/RGH/Demo/XenosBoost360.ini: defaults, copied only when missing so rebuilds preserve settings.
-- Release/RGH/Resident/XenosBoost360.xex: diagnostics-only system DLL candidate.
+- Release/RGH/Resident/XenosBoost360.xex: system DLL candidate with settings, diagnostics and native menu requests; no game renderer yet.
 - Release/RGH/Resident/XenosBoost360.ini: plugin defaults; existing runtime copies are preserved when rebuilding.
 - Release/RGH/Resident/XenosBoost360.example.ini: fresh example; runtime settings belong at Hdd:\XenosBoost360\XenosBoost360.ini.
 - Release/XenosBoost360-DashLaunch-Xbox360-test.zip: local plugin, INI, launch snippet and console installation instructions.
+- The ZIP also includes a Portuguese quick-start README and a fresh example INI. Supporting links in the packaged installation guide open the online documentation, since the full source tree is not included.
 
 When ready to test, register the resident in an empty DashLaunch plugin slot as described in INSTALL-DASHLAUNCH.md. Hardware checks are still pending.

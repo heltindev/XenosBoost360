@@ -1,5 +1,13 @@
 # Visual Studio 2010 development
 
+## Em palavras simples
+
+Este guia é para abrir e compilar o código no Visual Studio 2010. É necessário ter o kit de desenvolvimento do Xbox 360 obtido legalmente; ele não acompanha o projeto.
+
+A solução contém **Plugin**, para o DashLaunch, e **Demo**, para a demonstração separada. Gerar os arquivos sem erros não confirma que eles funcionam no console. Se você já tem o pacote pronto, siga a [instalação](INSTALL-DASHLAUNCH.md).
+
+Os passos e nomes técnicos da ferramenta estão preservados abaixo. Veja também [como compilar](BUILD.md) e o [glossário](GLOSSARIO.md).
+
 Open **XenosBoost360.sln** at the repository root.
 The solution contains real Xbox 360 C++ projects with native MSBuild/XDK tool integration.
 No source files are copied into a separate project tree: projects reference the same src/ files as the command-line scripts.

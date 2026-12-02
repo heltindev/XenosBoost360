@@ -1,5 +1,13 @@
 # Xbox Guide integration
 
+## Em palavras simples
+
+Este documento explica como queremos organizar o funcionamento do plugin. A proposta é instalar uma vez no DashLaunch, ter opções gerais e usar ajustes por jogo quando necessário.
+
+Hoje há código para carregamento, janelas, preferências e registros. A parte que acessará e filtrará a imagem dos jogos ainda falta. A janela atual pode ser acionada pelo botão Xbox, mas não é uma opção integrada ao menu original.
+
+As próximas seções guardam detalhes para quem desenvolve. Para acompanhar as prioridades sem esses detalhes, leia o [plano de desenvolvimento](../ROADMAP.md) e o [glossário](GLOSSARIO.md).
+
 ## Universal installation and broad game compatibility
 
 Product goal: one resident DashLaunch plugin, installed once, that remains available as the player switches between games.

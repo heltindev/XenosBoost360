@@ -1,5 +1,13 @@
 # Continuing XenosBoost360 development
 
+## Antes de começar
+
+Este guia é para quem quer ajudar a programar ou melhorar a documentação. Para conhecer o projeto sem entrar no código, comece pelo [README](README.md) e pelo [plano de desenvolvimento](ROADMAP.md).
+
+Ao contribuir, explique o que mudou em linguagem clara e indique se algo só foi escrito/compilado no PC ou se realmente foi testado no Xbox. Não marque uma melhoria como pronta apenas porque existe uma opção no menu. Os guias de uso ficam em português; nomes do programa e código continuam em inglês.
+
+Os arquivos, requisitos e verificações de desenvolvimento estão abaixo.
+
 XenosBoost360 targets a **real Xbox 360 RGH/JTAG console with DashLaunch**, currently kernel 2.0.17559.0.
 Start by opening **XenosBoost360.sln in Visual Studio 2010**, selecting **Release | Xbox 360** and building the solution.
 See [IDE setup and output paths](docs/VISUAL-STUDIO-2010.md).
@@ -23,8 +31,7 @@ The resident's native message box is triggered by Guide opening; it is not a row
 The resident reports Unsupported for enabled AA requests until an actual renderer confirms applied work.
 Do not turn a request, successful build or notification into a false "AA active" result.
 
-Next work is a verified title-specific framebuffer adapter with GPU state preservation,
-then real hardware measurements, resident lifecycle validation and embedded Guide integration.
+Next work is a verified framebuffer adapter with GPU state preservation, starting with one title and testing reuse across distinct engines. Real hardware measurements, resident lifecycle validation and embedded Guide integration are still required.
 See [CHECKLIST.md](CHECKLIST.md), [architecture](docs/ARCHITECTURE.md) and [research references](docs/RESEARCH.md).
 
 ## Validating a change
@@ -35,7 +42,7 @@ See [CHECKLIST.md](CHECKLIST.md), [architecture](docs/ARCHITECTURE.md) and [rese
 - Record real console/kernel/title details and logs when a feature is tested on hardware.
 - Keep compiled-only work distinct from verified console behavior in the checklist and documentation.
 
-Keep source, documentation and UI strings in English.
+Keep source and UI strings in English. Write user guides in clear Brazilian Portuguese. Advanced development sections may remain in English with a short Portuguese introduction.
 Use relative project paths and retain compatibility with the VS2010/XDK C++ compiler.
 Do not add SDK files, generated shaders/XEXs, machine-specific .user files, credentials or third-party tool binaries.
 Only add tests that check relevant behavior; console claims require console evidence.
