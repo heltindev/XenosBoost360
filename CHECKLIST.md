@@ -292,5 +292,5 @@ Hardware matrix (all pending):
 
 - [x] Review owner test.1 logs: mask 7, flags 0, no recorded menu dispatch; offline account reported, cause unproven.
 - [x] Source: local console notification type, offline profile selection, independent controller chord, bounded polling and per-stage logs.
-- [ ] Build and validate portable tests and Retail DLL.
+- [x] Build and validate at `7048ddf`: nine portable suites passed; Retail unencrypted DLL format verified, 102,400 bytes. Hardware pending.
 - [ ] Confirm notification visibility, controller chord and native dialog on hardware; actual Media row pending.
