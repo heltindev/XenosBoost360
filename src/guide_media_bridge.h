@@ -7,6 +7,12 @@
 namespace guide_media {
 static HXUIOBJ parent=0,button=0;
 static DWORD ownerThread=0;
+static volatile LONG lastNativeStage=0,lastNativeResult=0;
+static HRESULT nativeResult(LONG stage,HRESULT hr) {
+    InterlockedExchange(&lastNativeResult,(LONG)hr);
+    InterlockedExchange(&lastNativeStage,stage);
+    return hr;
+}
 typedef HRESULT (APIENTRY *Create)(LPCWSTR,HXUIOBJ*);
 typedef HRESULT (APIENTRY *Object)(HXUIOBJ);
 typedef HRESULT (APIENTRY *Pair)(HXUIOBJ,HXUIOBJ);
@@ -114,17 +120,25 @@ extern "C" __declspec(dllexport) HRESULT WINAPI XenosBoostGuideAttach(
     if(SUCCEEDED(hr))hr=bounds(obj,width,height);
     D3DXVECTOR3 pos(x,y,0);
     if(SUCCEEDED(hr))hr=position(obj,&pos);
-    if(SUCCEEDED(hr))hr=setText(obj,L"XenosBoost360");
-    if(SUCCEEDED(hr))hr=add(mediaParent,obj);
-    if(FAILED(hr)){destroy(obj);return hr;}
-    if(!reachable(obj)) {
+    if(FAILED(hr)){destroy(obj);return nativeResult(20,hr);}
+    // Attach before setting source text: the native visual may need its parent context.
+    hr=add(mediaParent,obj);
+    if(FAILED(hr)){destroy(obj);return nativeResult(21,hr);}
+    hr=setText(obj,L"XenosBoost360");
+    if(FAILED(hr) || !reachable(obj)) {
         HRESULT detached=unlinkElement(obj);
         if(SUCCEEDED(detached))destroy(obj);
-        return FAILED(detached)?detached:E_FAIL;
+        else {
+            // Track our child even on failed rollback; do not create duplicates.
+            parent=mediaParent;button=obj;ownerThread=GetCurrentThreadId();
+            InterlockedExchange(&guideBridgeAttached,0);
+            return nativeResult(24,detached);
+        }
+        return nativeResult(FAILED(hr)?22:23,FAILED(hr)?hr:E_FAIL);
     }
     parent=mediaParent;button=obj;ownerThread=GetCurrentThreadId();
     InterlockedExchange(&guideBridgeAttached,1);
-    return S_OK;
+    return nativeResult(25,S_OK);
 }
 // Call from the host's normal parent notification path, before stock
 // handling. Only our own XN_PRESS is consumed, never global A-button input.
@@ -161,14 +175,14 @@ extern "C" __declspec(dllexport) HRESULT WINAPI XenosBoostGuideSceneReady(HXUIOB
     using namespace guide_media;
     using namespace xenosboost360;
     if(!InterlockedCompareExchange(&guideBridgeReady,0,0) || stopRequested || !guideMain || !visual || !*visual)return E_INVALIDARG;
-    if(!bind() || !valid(guideMain))return E_FAIL;
+    if(!bind() || !valid(guideMain))return nativeResult(10,E_FAIL);
     HXUIOBJ tabs=0,media=0,anchor=0;
-    if(FAILED(child(guideMain,L"Tabscene",&tabs)) || !tabs ||
-       FAILED(child(tabs,L"Tab3",&media)) || !media ||
-       FAILED(child(media,L"btnPlaylist",&anchor)) || !anchor)return E_FAIL;
+    if(FAILED(child(guideMain,L"Tabscene",&tabs)) || !tabs)return nativeResult(11,E_FAIL);
+    if(FAILED(child(tabs,L"Tab3",&media)) || !media)return nativeResult(12,E_FAIL);
+    if(FAILED(child(media,L"btnPlaylist",&anchor)) || !anchor)return nativeResult(13,E_FAIL);
     if(button)return isOwner() && media==parent?S_FALSE:E_FAIL;
     GuideRect reference,row,occupied[128];float w=0,h=0;unsigned count=0;
-    if(!rectangle(anchor,reference) || !getBounds(media,w,h))return E_FAIL;
+    if(!rectangle(anchor,reference) || !getBounds(media,w,h))return nativeResult(14,E_FAIL);
     HXUIOBJ element=0;
     if(FAILED(firstChild(media,&element)))return E_FAIL;
     while(element) {
@@ -177,8 +191,23 @@ extern "C" __declspec(dllexport) HRESULT WINAPI XenosBoostGuideSceneReady(HXUIOB
         if(FAILED(nextChild(element,&next)) || next==element)return E_FAIL;
         element=next;
     }
-    if(!findGuideRow(w,h,reference,occupied,count,row))return E_FAIL;
+    if(!findGuideRow(w,h,reference,occupied,count,row))return nativeResult(15,E_FAIL);
     return XenosBoostGuideAttach(media,row.x,row.y,row.w,row.h,visual);
+}
+// Narrow host adapter: invoke only on the owning HUD/XUI thread, after the
+// original GuideMain creation and visual initialization have completed.
+// No import patch or stock HUD callback installation is performed here.
+extern "C" __declspec(dllexport) HRESULT WINAPI XenosBoostGuideOnSceneCreated(LPCWSTR scenePath,HXUIOBJ scene) {
+    using namespace guide_media;
+    if(!xenosboost360::isGuideMainScene(scenePath))return S_FALSE;
+    if(!InterlockedCompareExchange(&guideBridgeReady,0,0) || stopRequested || !scene)return nativeResult(1,E_INVALIDARG);
+    if(!bind() || !valid(scene))return nativeResult(2,E_FAIL);
+    HXUIOBJ tabs=0,media=0,anchor=0;
+    if(FAILED(child(scene,L"Tabscene",&tabs)) || !tabs || FAILED(child(tabs,L"Tab3",&media)) || !media ||
+       FAILED(child(media,L"btnPlaylist",&anchor)) || !anchor)return nativeResult(3,E_FAIL);
+    wchar_t visual[128];
+    if(!readString(anchor,L"Visual",visual,128))return nativeResult(4,E_FAIL);
+    return XenosBoostGuideSceneReady(scene,visual);
 }
 // Experimental XAM filter host. A filter can be context-local and the SDK
 // callback timing is not verified on 17559 hardware. No arbitrary memory writes.

@@ -1,6 +1,18 @@
 #ifndef XENOSBOOST360_GUIDE_LAYOUT_H
 #define XENOSBOOST360_GUIDE_LAYOUT_H
 namespace xenosboost360 {
+// Exact basename check; reject unrelated scenes instead of attaching to them.
+inline bool isGuideMainScene(const wchar_t* path) {
+    if(!path)return false;
+    const wchar_t* name=path;
+    for(const wchar_t* c=path;*c;++c)if(*c==L'/' || *c==L'\\' || *c==L'#')name=c+1;
+    const wchar_t expected[]=L"guidemain.xur";
+    for(unsigned i=0;i<sizeof(expected)/sizeof(expected[0]);++i){
+        wchar_t c=name[i];if(c>=L'A' && c<=L'Z')c+=L'a'-L'A';
+        if(c!=expected[i])return false;if(!c)return true;
+    }
+    return false;
+}
 struct GuideRect {float x,y,w,h;};
 inline bool guideRectValid(const GuideRect& r) {
     return r.x>=0 && r.y>=0 && r.w>0 && r.h>0 && r.x+r.w<=4096 && r.y+r.h<=4096;

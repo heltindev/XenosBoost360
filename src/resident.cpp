@@ -405,7 +405,10 @@ static DWORD workerBody() {
     bool autoHost=false,nativeEntryPending=false;
 #ifdef XENOSBOOST360_EXPERIMENTAL_GUIDE_BRIDGE
     char autoDisabled[128];sprintf(autoDisabled,"%s\\GuideAuto.disable",folder);
-    if(!exists(autoDisabled) && uiActive && guideInvoked)autoHost=guide_media::installAutoHost();
+    char autoEnabled[128];sprintf(autoEnabled,"%s\\GuideAuto.enable",folder);
+    // A prior release froze during startup. Do not install an unverified
+    // global XUI filter automatically, even in the research image.
+    if(exists(autoEnabled) && !exists(autoDisabled) && uiActive && guideInvoked)autoHost=guide_media::installAutoHost();
     note(autoHost?"guide_auto_filter_installed":"guide_auto_filter_unavailable_or_disabled");
 #endif
     DWORD lastGuideFlags=0xFFFFFFFF;unsigned menuDispatchAttempts=0;
@@ -490,6 +493,8 @@ static DWORD workerBody() {
         bool guideOpen=guideFlags==7;
         InterlockedExchange(&guideInputEnabled,cfg.openOnGuide && running && !uiThread?1:0);
 #ifdef XENOSBOOST360_EXPERIMENTAL_GUIDE_BRIDGE
+        LONG nativeStage=InterlockedExchange(&guide_media::lastNativeStage,0);
+        if(nativeStage){note("guide_native_stage",(DWORD)nativeStage);note("guide_native_hresult",(DWORD)InterlockedCompareExchange(&guide_media::lastNativeResult,0,0));}
         LONG autoEvent=InterlockedExchange(&guide_media::autoStatus,0);
         if(autoEvent)note("guide_auto_event",(DWORD)autoEvent);
         if(autoEvent==-3){autoHost=false;note("guide_auto_filter_fault_fallback");}

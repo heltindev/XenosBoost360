@@ -3,6 +3,12 @@
 #include <cstdio>
 using namespace xenosboost360;
 int main(){
+    assert(isGuideMainScene(L"GuideMain.xur"));
+    assert(isGuideMainScene(L"memory://skin#GUIDEMAIN.XUR"));
+    assert(isGuideMainScene(L"file://game:/hud/GuideMain.xur"));
+    assert(!isGuideMainScene(L"GuideMain.xur.backup"));
+    assert(!isGuideMainScene(L"OtherGuideMain.xur"));
+    assert(!isGuideMainScene(0));
     GuideRect anchor={10,40,100,20},row;
     GuideRect used[]={{10,0,100,20},{10,40,100,20},{10,60,100,20}};
     assert(findGuideRow(120,80,anchor,used,3,row));

@@ -294,3 +294,11 @@ Hardware matrix (all pending):
 - [x] Source: local console notification type, offline profile selection, independent controller chord, bounded polling and per-stage logs.
 - [x] Build and validate at `7048ddf`: nine portable suites passed; Retail unencrypted DLL format verified, 102,400 bytes. Hardware pending.
 - [ ] Confirm notification visibility, controller chord and native dialog on hardware; actual Media row pending.
+
+## Native Media priority — owner follow-up
+
+- [x] Analyze Boot(2).log: prior test.1, Guide transitions observed, asynchronous dialog incomplete (997/996); owner reports shortcut/notification failure.
+- [x] Source: explicit GuideMain scene-created adapter, stage/HRESULT logging, attachment ordering and rollback tracking; global filter disabled unless explicitly opted in.
+- [ ] Compile and verify host-only research image.
+- [ ] Obtain exact user-owned HUD/skin/XAM files and inspect import/callback lifecycle; no actual stock host installed.
+- [ ] Implement and validate permanent native row, controller selection and coexistence. Do not publish another supposed fix until there is an actual host implementation.

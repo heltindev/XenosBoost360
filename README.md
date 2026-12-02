@@ -10,7 +10,7 @@ The goal is to install once, use global defaults across different games, and app
 
 ## v1.1.1 — recovery baseline
 
-Owner logs now confirm successful plugin attach, disk logging and one completed diagnostic session. See [native menu delivery probe](docs/MENU-PROBE.md) for the separate v1.1.2-test.1 candidate. The native Media row is not verified. The [offline notification and controller menu test prerelease](https://github.com/heltindev/XenosBoost360/releases/tag/v1.1.2-test.2) is separate from the recovery release and is not marked Latest.
+Owner logs now confirm successful plugin attach, disk logging and one completed diagnostic session. See [native menu delivery probe](docs/MENU-PROBE.md) for the separate v1.1.2-test.1 candidate. The native Media row remains unimplemented in stock HUD; owner reports notification and shortcut failure. See [native Guide investigation](docs/GUIDE-VISIBILITY.md#owner-test-evidence-and-native-host-integration-gate). The [offline notification and controller menu test prerelease](https://github.com/heltindev/XenosBoost360/releases/tag/v1.1.2-test.2) is separate from the recovery release and is not marked Latest.
 
 [Download XenosBoost360.xex](https://github.com/heltindev/XenosBoost360/releases/latest/download/XenosBoost360.xex). Only the XEX is distributed. No INI is required.
 
