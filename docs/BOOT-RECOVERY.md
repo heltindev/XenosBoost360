@@ -20,3 +20,5 @@ After a single controlled boot, send Boot.log and Boot.previous.log if present. 
 No successful hardware validation has been recorded.
 
 Local build evidence: source `3beb1f3285066b8cae7ec161546d9cf62a4e36b6`, eight portable suites passed, Retail/unencrypted DLL inspection passed, 69,632 bytes, SHA-256 `F38830CDF28B13C7F0EB30E3826DF51A319574C07FFCA99A27F4974785A2D775`.
+
+Owner evidence: v1.1.1 logs show two successful attach/thread/logging sequences, one completed run. A missing menu is intentional in this recovery build. See [menu probe](MENU-PROBE.md) for a separate incremental test.

@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.1.2-test.1 — one-shot native menu delivery probe
+
+- Owner hardware logs confirm v1.1.1 loading, disk writes and one completed diagnostic run.
+- Separate candidate restores only a deferred user-triggered native dialog after opening and closing Guide; adds per-stage logging, five-minute bounded observation and one attempt per boot. No stock Media row, no global filter or graphics features. Recovery default unchanged. See [test procedure](docs/MENU-PROBE.md).
+
+
 ## v1.1.1 — Boot isolation hotfix (2026-12-02)
 
 - Owner reported severe startup freezes in v1.1; root cause and variant are not established.

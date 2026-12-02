@@ -4,6 +4,9 @@
 #include <stdio.h>
 #include <string.h>
 #include "boot_policy.h"
+#ifdef XENOSBOOST360_MENU_PROBE
+#include "menu_probe_policy.h"
+#endif
 extern "C" {
 DWORD ExCreateThread(PHANDLE handle,DWORD stack,LPDWORD id,PVOID startup,
                      LPTHREAD_START_ROUTINE entry,LPVOID param,DWORD flags);
@@ -24,7 +27,11 @@ static void delay(DWORD ms) {
     KeDelayExecutionThread(0,FALSE,&interval);
 }
 static void debug(const char* event,DWORD code) {
+#ifdef XENOSBOOST360_MENU_PROBE
+    DbgPrint("XenosBoost360 v1.1.2-test.1 %s code=%08lX\n",event,code);
+#else
     DbgPrint("XenosBoost360 v1.1.1 %s code=%08lX\n",event,code);
+#endif
 }
 static bool append(const char* event,DWORD code) {
     debug(event,code);
@@ -68,7 +75,11 @@ static bool selectLog() {
                     ioError=GetLastError();logPath[0]=0;continue;
                 }
             }
+#ifdef XENOSBOOST360_MENU_PROBE
+            if(append("boot_log_open_v1_1_2_test_1",attempt+1))return true;
+#else
             if(append("boot_log_open_v1_1_1",attempt+1))return true;
+#endif
             logPath[0]=0;
         }
         if(attempt+1<MaxStorageAttempts && !stopped)delay(RetryDelayMs);
@@ -84,6 +95,9 @@ static LONG capture(EXCEPTION_POINTERS* e) {
     }
     return EXCEPTION_EXECUTE_HANDLER;
 }
+#ifdef XENOSBOOST360_MENU_PROBE
+#include "menu_probe.h"
+#endif
 static DWORD workerBody() {
     debug("worker_entered",0);
     // Delay disk access until after loader attach; do not infer boot readiness.
@@ -103,6 +117,10 @@ static DWORD workerBody() {
         if(stopped)return 0;
         if(!append("worker_alive_checkpoint",i))return 0;
     }
+    if(!append("baseline_checkpoints_complete",0))return 0;
+#ifdef XENOSBOOST360_MENU_PROBE
+    if(!stopped)runMenuProbe();
+#endif
     append("worker_complete_idle_no_background_polling",0);
     return 0;
 }

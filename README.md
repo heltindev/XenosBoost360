@@ -8,7 +8,9 @@ The goal is to install once, use global defaults across different games, and app
 
 > 🚧 **Development build:** game anti-aliasing and FPS improvements are not implemented. The resident plugin, menus, settings, title metadata, temperature-query code and report exporter compile locally. No successful real-console validation has been recorded.
 
-## v1.1.1 — current download
+## v1.1.1 — recovery baseline
+
+Owner logs now confirm successful plugin attach, disk logging and one completed diagnostic session. See [native menu delivery probe](docs/MENU-PROBE.md) for the separate v1.1.2-test.1 candidate. The native Media row is not verified.
 
 [Download XenosBoost360.xex](https://github.com/heltindev/XenosBoost360/releases/latest/download/XenosBoost360.xex). Only the XEX is distributed. No INI is required.
 

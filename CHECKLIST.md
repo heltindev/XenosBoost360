@@ -279,3 +279,11 @@ Hardware matrix (all pending):
 - [x] Isolate default resident from unverified hooks, native UI, SMC, title/GPU probes and continuous polling; add bounded boot logging beside installed XEX.
 - [x] Compile and inspect diagnostic resident at `3beb1f3`; all eight portable suites passed; Retail/unencrypted DLL 69,632 bytes; SHA-256 `F38830CDF28B13C7F0EB30E3826DF51A319574C07FFCA99A27F4974785A2D775`. No hardware execution verified.
 - [ ] Confirm console boots and capture Boot.log; restore features one at a time only after evidence.
+
+## Menu delivery probe (outside original 44 tasks)
+
+- [x] Owner hardware evidence: v1.1.1 attach, worker, log writes and one complete run confirmed.
+- [x] Source: separate deferred one-shot native dialog test and bounded Guide polling without global XUI filter.
+- [ ] Build and run portable tests.
+- [ ] Verify native dialog, A/B and compatibility on hardware.
+- [ ] Actual embedded Media row remains pending verified stock HUD lifecycle integration.

@@ -1,4 +1,4 @@
-param([string]$ImageBase='0x91C00000',[switch]$ExperimentalGuideBridge)
+param([string]$ImageBase='0x91C00000',[switch]$ExperimentalGuideBridge,[switch]$MenuProbe)
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
 if(!$env:XEDK){throw 'Xbox 360 SDK not found'}
@@ -10,6 +10,13 @@ $flags=@()
 $config='config/resident.xml'
 $source='src/resident_boot.cpp'
 $output='Release/Resident/XenosBoost360.xex'
+if($ExperimentalGuideBridge -and $MenuProbe){throw 'Choose only one experimental target'}
+if($MenuProbe){
+    $flags+= '/DXENOSBOOST360_MENU_PROBE'
+    New-Item -ItemType Directory -Force Release/MenuProbe | Out-Null
+    $output='Release/MenuProbe/XenosBoost360.xex'
+    Write-Warning 'One-shot native dialog probe; real Guide row is not implemented.'
+}
 if($ExperimentalGuideBridge){
     $flags+= '/DXENOSBOOST360_EXPERIMENTAL_GUIDE_BRIDGE'
     $config='config/resident-guide.xml'
