@@ -1,5 +1,7 @@
 # 🎮 XenosBoost360
 
+> **v1.1.1 boot isolation:** v1.1 was reported to cause severe startup freezes. The current release is a diagnostic-only XEX, not the previous feature build. Do not use v1.1. See [boot recovery and log locations](docs/BOOT-RECOVERY.md). The feature table below describes historical research, not enabled v1.1.1 behavior.
+
 **One resident homebrew plugin for Xbox 360 image-quality and performance research.**
 
 The goal is to install once, use global defaults across different games, and apply optional title-specific adjustments where supported. Forza Horizon is our main visual reference for clean edges and stable distant scenery.
@@ -52,7 +54,7 @@ This plugin does not run on a stock/locked console. Homebrew, emulators and orig
 
 ## 📦 Installation and files
 
-See the [latest development release](https://github.com/heltindev/XenosBoost360/releases/latest) (v1.1 release notes: [CHANGELOG.md](CHANGELOG.md)). Use the resident plugin, not the separate demo:
+See the [latest development release](https://github.com/heltindev/XenosBoost360/releases/latest) (release notes: [CHANGELOG.md](CHANGELOG.md)). Use the resident plugin, not the separate demo:
 
 | Generated output | Purpose |
 | --- | --- |
@@ -132,7 +134,7 @@ Open [XenosBoost360.sln](XenosBoost360.sln) in Visual Studio 2010 with a legally
 ./validate.ps1 -XexTool C:/path/to/XexTool.exe
 ```
 
-This runs **seven desktop suites**, compiles both PowerPC targets/shaders and checks separate Retail/unencrypted Title and DLL outputs. Report: `build/validation.txt`.
+This runs **eight desktop suites**, compiles both PowerPC targets/shaders and checks separate Retail/unencrypted Title and DLL outputs. Report: `build/validation.txt`.
 
 PC tests cover state/configuration, scoped storage, profile reset, session tokens, telemetry decoding, report limits and diagnostics. They do not emulate console execution or establish a compatible game renderer.
 

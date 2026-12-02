@@ -1,5 +1,7 @@
 # 🎮 XenosBoost360 — read before testing
 
+> **Current v1.1.1 release: boot isolation only.** The v1.1 feature build was reported to freeze at startup. See [boot recovery and diagnostics](https://github.com/heltindev/XenosBoost360/blob/main/docs/BOOT-RECOVERY.md). The information below describes the older research build, not enabled features in v1.1.1.
+
 Experimental package for Xbox 360 RGH/JTAG, DashLaunch, kernel 2.0.17559.0 and a writable HDD or USB alias. Temporary exploit runtimes are unverified targets only.
 
 > 🚧 Game AA and FPS patches are not implemented. This package tests loading, native dialogs, settings, metadata, sensor queries and report export. No real-console result has been confirmed.

@@ -1,5 +1,7 @@
 # 📦 XenosBoost360 - DashLaunch installation and test guide
 
+> **Current v1.1.1 release: boot isolation only.** The v1.1 feature build was reported to freeze at startup. See [boot recovery and diagnostics](https://github.com/heltindev/XenosBoost360/blob/main/docs/BOOT-RECOVERY.md). The information below describes the older research build, not enabled features in v1.1.1.
+
 Target: real Xbox 360 kernel **2.0.17559.0** with an already active compatible homebrew system-plugin loader. RGH/JTAG with DashLaunch and Bad Update / ABadAvatar with a compatible runtime are target environments, not hardware-verified compatibility.
 The resident now attempts HDD first, then existing writable USB aliases (Usb0/1/2 or Usb). No NAND writes or loader installation is performed. A temporary runtime must load the resident again after reboot. Do not install DashLaunch to NAND on a temporary-exploit console. See [ConsoleMods compatibility overview](https://consolemods.org/wiki/Xbox_360:Getting_Started).
 This is native PowerPC console code. The desktop tests only check portable logic; they do not simulate an Xbox 360.

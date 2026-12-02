@@ -8,15 +8,17 @@ $lib=Join-Path $env:XEDK 'lib\xbox'
 New-Item -ItemType Directory -Force build,Release/Resident | Out-Null
 $flags=@()
 $config='config/resident.xml'
+$source='src/resident_boot.cpp'
 $output='Release/Resident/XenosBoost360.xex'
 if($ExperimentalGuideBridge){
     $flags+= '/DXENOSBOOST360_EXPERIMENTAL_GUIDE_BRIDGE'
     $config='config/resident-guide.xml'
+    $source='src/resident.cpp'
     New-Item -ItemType Directory -Force Release/ExperimentalGuide | Out-Null
     $output='Release/ExperimentalGuide/XenosBoost360.xex'
     Write-Warning 'Research-only Guide bridge: stock HUD host integration and real controller behavior are unverified.'
 }
-& "$bin\cl.exe" /nologo /c /O2 /MT /GS- /D_XBOX /D_XBOX_VER=200 @flags "/I$inc" /Fobuild/resident.obj src/resident.cpp
+& "$bin\cl.exe" /nologo /c /O2 /MT /GS- /D_XBOX /D_XBOX_VER=200 @flags "/I$inc" /Fobuild/resident.obj $source
 if($LASTEXITCODE){throw 'Resident compilation failed'}
 $linkOutput=& "$bin\link.exe" /nologo /DLL /ENTRY:_DllMainCRTStartup /MACHINE:PPCBE /SUBSYSTEM:XBOX /ALIGN:128,4096 "/BASE:$ImageBase" "/XEXCONFIG:$config" "/OUT:$output" "/LIBPATH:$lib" build/resident.obj xapilib.lib xboxkrnl.lib libcMT.lib
 $linkCode=$LASTEXITCODE

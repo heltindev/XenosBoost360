@@ -272,3 +272,10 @@ Hardware matrix (all pending):
 - [x] Source: explicit A/B cancellation and stale-selection policy; hardware test matrix documented in docs/GUIDE-HARDWARE-TEST.md.
 - [x] Build both variants at `c392f6c`; all seven desktop suites passed; experimental Retail/unencrypted DLL conversion and export-table inspection passed; IM1034/IM1040 absent. Experimental SHA-256: `117AF894E57C311CB86F95D3D8FE07A15493593336A281E9EDE49601DB2DBE66`.
 - [ ] Verify filter scope/semantics, automatic registration, A/B and coexistence on console (user testing deferred).
+
+## v1.1.1 boot regression (outside original 44 tasks)
+
+- [x] Record owner report of severe v1.1 startup freezes; exact cause/variant unknown.
+- [x] Isolate default resident from unverified hooks, native UI, SMC, title/GPU probes and continuous polling; add bounded boot logging beside installed XEX.
+- [ ] Compile and inspect diagnostic resident; run desktop suites.
+- [ ] Confirm console boots and capture Boot.log; restore features one at a time only after evidence.

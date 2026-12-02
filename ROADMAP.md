@@ -1,5 +1,7 @@
 # Roadmap
 
+> **Current v1.1.1 release: boot isolation only.** The v1.1 feature build was reported to freeze at startup. See [boot recovery and diagnostics](https://github.com/heltindev/XenosBoost360/blob/main/docs/BOOT-RECOVERY.md). The information below describes the older research build, not enabled features in v1.1.1.
+
 The detailed, counted source of truth is [CHECKLIST.md](CHECKLIST.md): 24/44 tasks implemented (54.5%) in their stated scope.
 Compiled does not mean console-validated or game-compatible.
 

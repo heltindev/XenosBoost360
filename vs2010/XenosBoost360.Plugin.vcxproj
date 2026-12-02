@@ -33,7 +33,7 @@
     </Link>
     <ImageXex><ConfigurationFile>$(XenosBoost360Root)config\resident.xml</ConfigurationFile></ImageXex>
   </ItemDefinitionGroup>
-  <ItemGroup><ClCompile Include="..\src\resident.cpp" /></ItemGroup>
+  <ItemGroup><ClCompile Include="..\src\resident_boot.cpp" /></ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\src\configuration.h" />
     <ClInclude Include="..\src\diagnostics.h" />
