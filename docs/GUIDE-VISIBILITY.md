@@ -28,3 +28,7 @@ Next: build with VS2010/XDK, collect Plugin.log on the real console with GodStix
 ## Cross-runtime target and selector fallback
 
 RGH/JTAG and temporary Bad Update/ABadAvatar sessions on 17559 are target environments. The latter requires an already working compatible resident loader each session. Source now supports existing USB storage aliases when HDD is unavailable and a default-focused XenosBoost360 selector before settings. The actual Media blade row and native activation callback remain unimplemented: no verified scene ownership/insertion contract has been established. Do not claim GodStix coexistence or universal console support. Validate both runtime types and HDD/USB independently.
+
+## Native Media bridge prototype
+
+The SDK-backed bridge creates an XuiButton named XenosBoost360Entry in a caller-owned Tab3 scene using XAM exports. It consumes only its own XN_PRESS and posts a title-epoch request to the resident's existing settings worker. The host must provide a verified vacant rectangle, native visual, focus navigation, scene creation/destruction notifications and normal notify forwarding. Exports: XenosBoostGuideAttach, XenosBoostGuideNotify, XenosBoostGuideDetach. There is intentionally no automatic hook or registration in stock HUD yet. This is a partial implementation, not a visible row on a stock Guide. GuideMain.xur Media Tab3 evidence: https://github.com/Trinculo54/XB360_DASH/blob/main/XURs/guide_build.py . Verify exports, XUI visual, layout, event delivery and coexistence on hardware before enabling a host integration.

@@ -140,3 +140,5 @@ PC tests cover state/configuration, scoped storage, profile reset, session token
 - [Contributor guide](CONTRIBUTING.md) · [Glossary](docs/GLOSSARY.md)
 
 All project documentation, comments and UI strings are maintained in **English**. The previous project name was XenosAA. See [LICENSE](LICENSE); third-party work retains its own license.
+
+Native Media bridge prototype: see [Guide visibility](docs/GUIDE-VISIBILITY.md). The source now contains host-callable native button creation and press routing; stock HUD integration is not yet installed.

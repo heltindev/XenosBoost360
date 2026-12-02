@@ -9,6 +9,7 @@
 #include "plugin_policy.h"
 #include "telemetry.h"
 #include "diagnostic_report.h"
+#include <xui.h>
 
 struct ObjectString { USHORT length,maximum; PCHAR buffer; };
 extern "C" {
@@ -258,6 +259,10 @@ struct UiJob {
 };
 static UiJob job;static PVOID uiThread=0;
 static volatile DWORD activeEpoch=0;static DWORD jobEpoch=0;
+// The UI host owns the scene, layout and event delivery. Only the mailbox
+// crosses into the worker; never open a blocking dialog on the XUI thread.
+static volatile LONG guideBridgeReady=0,guideBridgeAttached=0,guidePressEpoch=0;
+#include "guide_media_bridge.h"
 static DWORD nativeUiBody() {
     // This thread belongs to the title; no fixed-address notification permission patches.
     if(KeGetCurrentProcessType()!=1 || loaderState()!=5 || currentTitle()!=job.title || activeEpoch!=jobEpoch)return 0;
@@ -396,6 +401,7 @@ static DWORD workerBody() {
     bool editGlobal=false;int reportState=0;
     TitleInfo info;Temperatures temperatures;DWORD temperatureAt=0;bool haveTemperatureTick=false;
     TitleSession session;LaunchToastGate launchToast;
+    InterlockedExchange(&guideBridgeReady,1);
     DWORD lastGuideFlags=0xFFFFFFFF;unsigned menuDispatchAttempts=0;
     while(!InterlockedCompareExchange(&stopRequested,0,0)) {
         if(exists(disablePath))break;
@@ -476,7 +482,13 @@ static DWORD workerBody() {
             lastGuideFlags=guideFlags;
         }
         bool guideOpen=guideFlags==7;
-        if(gate.observe(guideOpen,uiThread!=0 || menuPending,cfg.openOnGuide)) {
+        const bool nativeAttached=InterlockedCompareExchange(&guideBridgeAttached,0,0)!=0;
+        const DWORD pressedEpoch=(DWORD)InterlockedExchange(&guidePressEpoch,0);
+        if(pressedEpoch && session.accepts(id,pressedEpoch) && cfg.openOnGuide && !uiThread) {
+            menuPending=true;menuPage=OverviewPage;editGlobal=false;menuAt=now;menuDispatchAttempts=0;
+            note("guide_media_native_press",id);
+        }
+        if(gate.observe(guideOpen,uiThread!=0 || menuPending,cfg.openOnGuide && !nativeAttached)) {
             menuPending=true;menuPage=GuideEntryPage;editGlobal=false;menuAt=now;menuDispatchAttempts=0;
             note("guide_open_detected",id);inspectGuideEnvironment();
         }
@@ -521,6 +533,8 @@ static DWORD workerBody() {
         }
         delay(100);
     }
+    InterlockedExchange(&guideBridgeReady,0);
+    InterlockedExchange(&guidePressEpoch,0);
     if(logging)log.finish(GetTickCount());
     note("plugin_worker_stopped");
     remove(runningPath);

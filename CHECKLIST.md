@@ -99,6 +99,13 @@ All console-facing behavior above is compiled but not hardware-validated.
 - [ ] Compile and validate this source update.
 - [ ] Validate RGH/JTAG and ABadAvatar/Bad Update independently, including HDD-less consoles, restart behavior, GodStix coexistence and native Media blade entry.
 
+## Native Media button bridge (outside original 44 tasks)
+
+- [x] Source: create a native XuiButton and route its XN_PRESS to the existing settings worker via a session token, when a compatible Guide host calls the bridge.
+- [ ] Verify exported ABI in the resident XEX and build.
+- [ ] Implement a verified stock Guide host adapter for scene lifecycle, free row layout, focus and notifications; automatic registration remains unavailable.
+- [ ] Test stock Media blade with and without GodStix on RGH and temporary exploit runtimes.
+
 ## Future features — implementation checklist
 
 Added after the v1.0 public development release (2026-12-02). These are **uncompleted subtasks**, not extra items in the original 44-task metric. The proposed module names below are design suggestions, not existing source files. Use the installed, legally obtained XDK and existing project research; verify APIs and resource semantics before selecting an implementation. No universal hook, address, FPS gain or GPU support is assumed.
