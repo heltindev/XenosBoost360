@@ -89,7 +89,7 @@ All console-facing behavior above is compiled but not hardware-validated.
 ## Additional launch notification (outside the original 44 tasks)
 
 - [x] Source: request one English native toast per observed non-system title session, respecting notification preferences and avoiding a duplicate boot toast.
-- [ ] Compile and run the updated launch policy tests and native XEX build.
+- [x] VS2010/XDK local validation of commit `755a991`: six portable suites passed; demo and resident PowerPC builds passed; Retail/unencrypted DLL conversion and inspection passed. Resident SHA-256: `A0A0E6399B0006D8A9DC3685489DAF5A630A315939FFDED80AF7B8B6233FA50E`.
 - [ ] On console, verify visible native toast on each game entry and same-title relaunch, no repetition while playing, no overlap with Guide, and coexistence with GodStix.
 
 ## Future features — implementation checklist
@@ -162,7 +162,7 @@ Acceptance: reproducible and independently checked measurements, truthful metric
 Dependencies: P0 native UI validation and confirmed XAM/XUI lifecycle. This is distinct from the existing Guide-triggered modal. The user reports no XenosBoost360 entry; their photo shows GodStix Tools in the Media blade. First establish resident startup and whether the existing modal fires, then implement and test the visible row. Track the following incident separately from the original 44-task count:
 
 - [ ] Collect startup toast, resident logs and report (if present), exact installed XEX, kernel and DashLaunch slot; distinguish failed loading from missing UI registration.
-- [ ] Build and validate the new read-only Guide environment/state and menu-dispatch diagnostics; source updated, native build and console evidence pending.
+- [x] Compile the read-only Guide environment/state and menu-dispatch diagnostics with VS2010/XDK (commit `755a991`); console evidence remains pending.
 - [ ] Inspect the Media/Settings blade extension mechanism and coexistence with the visible GodStix entry using authorized local resources; do not assume GodStix implementation details from the photo.
 - [ ] Confirm a persistent `XenosBoost360` row is visible and selectable with A, opens settings, and returns with B without disturbing stock entries or GodStix.
 - [ ] Retest from dashboard and a running game; record screenshots and logs for repeated Guide opens.
