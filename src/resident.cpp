@@ -136,7 +136,7 @@ static bool mountStorage() {
         for(unsigned j=0;j<sizeof(roots)/sizeof(roots[0]);++j) {
             char drive[32];sprintf(drive,"%s\\",roots[j]);
             DWORD attr=GetFileAttributesA(drive);
-            if(attr==INVALID_FILE_ATTRIBUTES || !(attr&FILE_ATTRIBUTE_DIRECTORY))continue;
+            if(attr==static_cast<DWORD>(-1) || !(attr&FILE_ATTRIBUTE_DIRECTORY))continue;
             selectStoragePaths(roots[j],labels[j]);
             if(directory(folder) && directory(titlesPath)) {
                 // Open only our own log in append mode to check write access.
