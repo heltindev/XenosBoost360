@@ -3,6 +3,13 @@
 Requirements: a legally obtained XDK (tested with 21256), XEDK environment variable, and Visual Studio 2010 VC desktop tools.
 No SDK, runtime keys, generated XEX or third-party tool binaries are committed.
 
+## Visual Studio 2010 solution
+
+Open XenosAA.sln and build Release | Xbox 360.
+XenosAA.Plugin and XenosAA.Demo are native Xbox 360 C++ projects, with automatic shader generation and separate intermediate directories.
+They write the same original SDK output paths used below. Automatic console deployment is disabled.
+See [IDE setup](VISUAL-STUDIO-2010.md) and [contribution notes](../CONTRIBUTING.md).
+
 ## Commands
 
 ```powershell

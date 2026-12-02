@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Target Name="XenosAACheckSdk" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(XEDK)'==''" Text="Set XEDK to your legally obtained Xbox 360 SDK root, then restart Visual Studio." />
+    <Error Condition="!Exists('$(XEDK)\bin\win32\cl.exe')" Text="Xbox 360 compiler not found under XEDK. Install the XDK Visual Studio 2010 integration." />
+  </Target>
+  <Target Name="XenosAAShaders" BeforeTargets="ClCompile"
+          Condition="'$(XenosAABuildShaders)'=='true'"
+          Inputs="$(XenosAARoot)src\demo.hlsl;$(XenosAARoot)src\fxaa_texture.hlsl;$(MSBuildThisFileFullPath)"
+          Outputs="$(XenosAARoot)build\demo_vs.h;$(XenosAARoot)build\demo_ps.h;$(XenosAARoot)build\fxaa_texture.h">
+    <MakeDir Directories="$(XenosAARoot)build" />
+    <Exec WorkingDirectory="$(XenosAARoot)" Command="&quot;$(XEDK)\bin\win32\fxc.exe&quot; /nologo /Tvs_3_0 /EVS /Fhbuild/demo_vs.h /Vndemo_vs src/demo.hlsl" />
+    <Exec WorkingDirectory="$(XenosAARoot)" Command="&quot;$(XEDK)\bin\win32\fxc.exe&quot; /nologo /Tps_3_0 /EPS /Fhbuild/demo_ps.h /Vndemo_ps src/demo.hlsl" />
+    <Exec WorkingDirectory="$(XenosAARoot)" Command="&quot;$(XEDK)\bin\win32\fxc.exe&quot; /nologo /Tps_3_0 /EPS /Fhbuild/fxaa_texture.h /Vnfxaa_texture src/fxaa_texture.hlsl" />
+  </Target>
+  <Target Name="XenosAABuildMessage" AfterTargets="ImageXex">
+    <Message Importance="high" Text="Built $(ImageXexOutput). SDK output only; use build_rgh.ps1 -SkipBuild for separate Retail-format test copies." />
+  </Target>
+</Project>

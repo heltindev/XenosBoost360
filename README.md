@@ -73,6 +73,11 @@ Create Hdd:/XenosAA/XenosAA.disable to stop the worker; remove its plugin entry 
 
 ## Development and validation
 
+Open **[XenosAA.sln](XenosAA.sln)** in **Visual Studio 2010** and select **Release | Xbox 360**.
+The solution contains native **XenosAA.Plugin** (DashLaunch DLL) and **XenosAA.Demo** (standalone title) projects, shared headers, shaders and configuration files.
+Shader headers are generated automatically. No project paths depend on the original author's computer.
+See [VS2010 setup and build instructions](docs/VISUAL-STUDIO-2010.md) and [how to continue the project](CONTRIBUTING.md).
+
 A legally obtained Xbox 360 SDK and Visual Studio 2010 compiler are required.
 SDK files, generated XEXs and third-party tools are not committed.
 

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|Xbox 360"><Configuration>Release</Configuration><Platform>Xbox 360</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{A47BC79A-174F-4A9B-A60D-37A42891BC01}</ProjectGuid>
+    <ProjectName>XenosAA.Plugin</ProjectName>
+    <RootNamespace>XenosAA</RootNamespace>
+    <Keyword>Win32Proj</Keyword>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <CharacterSet>MultiByte</CharacterSet>
+    <UseOfAtl>false</UseOfAtl>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="PropertySheets"><Import Project="XenosAA.Common.props" /></ImportGroup>
+  <PropertyGroup>
+    <OutDir>$(XenosAARoot)Release\Resident\</OutDir>
+    <OutputFile>$(OutDir)XenosAA.pe</OutputFile>
+    <ImageXexOutput>$(OutDir)XenosAA.xex</ImageXexOutput>
+    <XenosAAImageBase Condition="'$(XenosAAImageBase)'==''">0x91C00000</XenosAAImageBase>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile><BufferSecurityCheck>false</BufferSecurityCheck></ClCompile>
+    <Link>
+      <AdditionalDependencies>xapilib.lib;xboxkrnl.lib;libcmt.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <EntryPointSymbol>_DllMainCRTStartup</EntryPointSymbol>
+      <BaseAddress>$(XenosAAImageBase)</BaseAddress>
+      <AdditionalOptions>/DLL /ALIGN:128,4096 %(AdditionalOptions)</AdditionalOptions>
+    </Link>
+    <ImageXex><ConfigurationFile>$(XenosAARoot)config\resident.xml</ConfigurationFile></ImageXex>
+  </ItemDefinitionGroup>
+  <ItemGroup><ClCompile Include="..\src\resident.cpp" /></ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\src\configuration.h" />
+    <ClInclude Include="..\src\diagnostics.h" />
+    <ClInclude Include="..\src\plugin_policy.h" />
+    <ClInclude Include="..\src\quality.h" />
+    <ClInclude Include="..\src\settings.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\config\resident.xml" />
+    <None Include="..\config\XenosAA.plugin.ini" />
+    <None Include="..\config\launch.example.ini" />
+    <None Include="..\docs\INSTALL-DASHLAUNCH.md" />
+    <None Include="..\docs\RESIDENT.md" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <Import Project="XenosAA.Build.targets" />
+</Project>
