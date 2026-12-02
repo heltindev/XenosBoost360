@@ -7,9 +7,10 @@ Experimental anti-aliasing research for real Xbox 360 RGH/JTAG hardware.
 - Native Xbox Guide settings accessible from the controller's center button.
 - Native Xbox 360 notifications when the filter actually changes state.
 - Per-title compatibility, conservative defaults and performance measurements.
+- Automatic title diagnostics, including unsupported games; see [diagnostics](docs/DIAGNOSTICS.md).
 
 ## Status
-Research and portable settings core only. No working XEX, GPU injection or Guide integration has been validated. Do not install this repository as a DashLaunch plugin yet.
+Research, portable settings and diagnostics cores, and an experimental title probe only. No working XEX, GPU injection or Guide integration has been validated. Do not install this repository as a DashLaunch plugin yet.
 
 See [architecture](docs/ARCHITECTURE.md) and [roadmap](ROADMAP.md).
 

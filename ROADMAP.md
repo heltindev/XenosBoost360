@@ -11,3 +11,8 @@
 - [ ] Implement persistent configuration and recovery.
 - [ ] Test game transitions, Guide reopening and coexistence with other plugins.
 - [ ] Validate offline on real hardware before releasing any XEX.
+
+- [x] Implement portable title diagnostics and bounded log rotation.
+- [ ] Run diagnostics tests and compile-check Xbox title probe.
+- [ ] Integrate diagnostics worker, storage and real title lifecycle events on Xbox 360.
+- [ ] Connect verified renderer metrics and game metadata to diagnostics.
