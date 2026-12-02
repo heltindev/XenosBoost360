@@ -102,8 +102,8 @@ All console-facing behavior above is compiled but not hardware-validated.
 ## Native Media button bridge (outside original 44 tasks)
 
 - [x] Source: create a native XuiButton and route its XN_PRESS to the existing settings worker via a session token, when a compatible Guide host calls the bridge.
-- [ ] Resolve IM1034/IM1040 export-container warnings and verify exported ABI. Prototype compiled at c0bdf2d; six existing portable suites passed, but native bridge is not install-ready. Isolated behind explicit experimental build flag.
-- [ ] Implement a verified stock Guide host adapter for scene lifecycle, free row layout, focus and notifications; automatic registration remains unavailable.
+- [ ] Verify corrected export container build and exported ABI on hardware; local probe compiled without IM1034/IM1040.
+- [x] Source: scene-ready callback discovers Media Tab3 and a free row; native reciprocal Up/Down reachability guard.\n- [ ] Install a verified stock Guide lifecycle/event host adapter; callback is not yet invoked automatically by the resident.\n- [ ] Validate actual controller focus and A/B behavior on console.
 - [ ] Test stock Media blade with and without GodStix on RGH and temporary exploit runtimes.
 
 ## Future features — implementation checklist
