@@ -4,6 +4,9 @@ Updated 2026-12-02. **22/44 tasks implemented (50%)** by task count, not complex
 Checked means implemented and locally tested or compiled in the stated scope.
 No console test has been performed. Demo features do not imply game support.
 
+For distant textures, foliage, thin wires and additional AA techniques, see the [image-quality implementation checklist](docs/IMAGE-QUALITY-CHECKLIST.md).
+That expanded backlog covers game integration, mipmaps/AF, SMAA 1x/T2x, alpha coverage, SSAA and optional DoF. It is not counted in the 44-task percentage; those new effects are not implemented in the resident plugin.
+
 ## Project foundation (5/6)
 - [x] Project structure.
 - [x] Xbox 360 SDK integration.

@@ -34,6 +34,17 @@ Compiled does not mean console-validated or game-compatible.
 - [ ] Add verified game names, temperature readings and Title Update numbers.
 - [ ] Complete resident fault recovery and advanced crash diagnostics.
 
+## Additional image-quality work (planned; no new filters implemented)
+
+See [IMAGE-QUALITY-CHECKLIST.md](docs/IMAGE-QUALITY-CHECKLIST.md) for dependencies, acceptance criteria and historical evidence.
+
+- [ ] Get the existing filter working in one verified game adapter before adding more algorithms.
+- [ ] Research title-specific mipmap/sampler overrides and measure AF 2x/4x/8x/16x where supported.
+- [ ] Port and evaluate SMAA 1x with its complete multi-pass/lookup-texture pipeline.
+- [ ] Research temporal jitter/history/reprojection for supported titles; SMAA T2x is not a simple 1x preset.
+- [ ] Evaluate alpha-to-coverage only for compatible MSAA cutout-material paths, then additional transparency sampling if affordable.
+- [ ] Restrict SSAA to a measured experiment; keep DoF optional and separate from AA.
+
 ## P2: compatibility and publication
 - [ ] Test the six-game matrix in the checklist, other plugins and prolonged sessions.
 - [ ] Optimize based on actual hardware measurements.

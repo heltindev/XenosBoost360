@@ -96,6 +96,8 @@ Report: build/validation.txt. These checks do not simulate console execution.
 
 See [build instructions](docs/BUILD.md), [research](docs/RESEARCH.md), [44-task checklist](CHECKLIST.md), [roadmap](ROADMAP.md),
 [configuration](docs/CONFIGURATION.md), [resident design](docs/RESIDENT.md) and [demo controls](docs/DEMO.md).
+For distant texture shimmer, foliage and thin wires, see the [image-quality implementation checklist](docs/IMAGE-QUALITY-CHECKLIST.md): it distinguishes final-image filters from title-specific AF, coverage, temporal and resolution work. These additional techniques remain planned.
+
 Source, documentation and console UI strings use English.
 
 ## License
