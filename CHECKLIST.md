@@ -96,13 +96,13 @@ All console-facing behavior above is compiled but not hardware-validated.
 
 - [x] Source: HDD and existing USB storage alias fallback; no NAND writes.
 - [x] Source: Guide-triggered native selector, default XenosBoost360 button opens settings; closing before dispatch cancels the pending selector.
-- [ ] Compile and validate this source update.
+- [x] Cross-runtime selector and storage source compiled at eacfeb6; six portable test suites passed and Retail DLL format checked. Hardware validation remains pending.
 - [ ] Validate RGH/JTAG and ABadAvatar/Bad Update independently, including HDD-less consoles, restart behavior, GodStix coexistence and native Media blade entry.
 
 ## Native Media button bridge (outside original 44 tasks)
 
 - [x] Source: create a native XuiButton and route its XN_PRESS to the existing settings worker via a session token, when a compatible Guide host calls the bridge.
-- [ ] Verify exported ABI in the resident XEX and build.
+- [ ] Resolve IM1034/IM1040 export-container warnings and verify exported ABI. Prototype compiled at c0bdf2d; six existing portable suites passed, but native bridge is not install-ready. Isolated behind explicit experimental build flag.
 - [ ] Implement a verified stock Guide host adapter for scene lifecycle, free row layout, focus and notifications; automatic registration remains unavailable.
 - [ ] Test stock Media blade with and without GodStix on RGH and temporary exploit runtimes.
 

@@ -262,7 +262,9 @@ static volatile DWORD activeEpoch=0;static DWORD jobEpoch=0;
 // The UI host owns the scene, layout and event delivery. Only the mailbox
 // crosses into the worker; never open a blocking dialog on the XUI thread.
 static volatile LONG guideBridgeReady=0,guideBridgeAttached=0,guidePressEpoch=0;
+#ifdef XENOSBOOST360_EXPERIMENTAL_GUIDE_BRIDGE
 #include "guide_media_bridge.h"
+#endif
 static DWORD nativeUiBody() {
     // This thread belongs to the title; no fixed-address notification permission patches.
     if(KeGetCurrentProcessType()!=1 || loaderState()!=5 || currentTitle()!=job.title || activeEpoch!=jobEpoch)return 0;
