@@ -2,7 +2,7 @@
 
 - [x] Define Guide settings and native notification requirements.
 - [x] Implement portable requested/applied state model.
-- [ ] Run portable unit tests.
+- [x] Run portable unit tests (Visual Studio 2010 x86; passed).
 - [ ] Build standalone Xbox 360 shader demo and validate A/B images on hardware.
 - [ ] Measure GPU cost and inspect resolve/presentation paths.
 - [ ] Implement a verified title-specific render adapter; default to bypass.
