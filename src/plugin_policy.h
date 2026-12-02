@@ -33,7 +33,29 @@ public:
         latched_=true;return true;
     }
 };
-enum PluginToast { NoPluginToast, LoadedToast, AaEnabledToast, AaDisabledToast, AaUnavailableToast };
+// Non-system title heuristic: excludes the dashboard and reserved FFFE title family.
+// Homebrew with a game-like Title ID may also qualify; this is not a game database.
+inline bool isPlayableTitle(unsigned long title) {
+    return title!=0 && (title & 0xFFFF0000UL)!=0xFFFE0000UL;
+}
+// Worker-owned, one request per observed title lifetime; at most two attempts
+// if a title-thread dispatch fails before the notification is submitted.
+class LaunchToastGate {
+    unsigned attempts_; bool pending_;
+public:
+    LaunchToastGate():attempts_(0),pending_(false){}
+    void reset(unsigned long title,bool running) {
+        attempts_=0;pending_=running && isPlayableTitle(title);
+    }
+    bool pending()const{return pending_ && attempts_<2;}
+    bool ready(bool notifications,bool startup,bool uiBusy)const {
+        return pending() && notifications && startup && !uiBusy;
+    }
+    void suppress(){pending_=false;}
+    void attempted(){if(attempts_<2)++attempts_;}
+    void submitted(){pending_=false;}
+};
+enum PluginToast { NoPluginToast, LoadedToast, AaEnabledToast, AaDisabledToast, AaUnavailableToast, TitleLoadedToast };
 inline PluginToast stateToast(Event event) {
     return event==EnabledToast?AaEnabledToast:event==DisabledToast?AaDisabledToast:
            event==UnsupportedToast?AaUnavailableToast:NoPluginToast;
@@ -41,6 +63,7 @@ inline PluginToast stateToast(Event event) {
 inline const wchar_t* pluginToastText(PluginToast toast) {
     switch(toast) {
     case LoadedToast:return L"XenosBoost360 loaded. Game AA/FPS patches unavailable.";
+    case TitleLoadedToast:return L"XenosBoost360 activated for this title.\nGame AA/FPS patches unavailable.";
     case AaEnabledToast:return L"XenosBoost360: Anti-aliasing active";
     case AaDisabledToast:return L"XenosBoost360: Anti-aliasing disabled";
     case AaUnavailableToast:return L"XenosBoost360: AA requested, but this game is unsupported";

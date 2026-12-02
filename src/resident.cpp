@@ -352,7 +352,7 @@ static DWORD workerBody() {
     UiPage menuPage=OverviewPage;
     bool editGlobal=false;int reportState=0;
     TitleInfo info;Temperatures temperatures;DWORD temperatureAt=0;bool haveTemperatureTick=false;
-    TitleSession session;
+    TitleSession session;LaunchToastGate launchToast;
     DWORD lastGuideFlags=0xFFFFFFFF;unsigned menuDispatchAttempts=0;
     while(!InterlockedCompareExchange(&stopRequested,0,0)) {
         if(exists("XB360Hdd:\\XenosBoost360\\XenosBoost360.disable"))break;
@@ -360,12 +360,17 @@ static DWORD workerBody() {
         observedTitle=id;flushFault();
         if(session.observe(id,running)) {
             activeEpoch=session.epoch();stableSince=now;menuPending=false;menuPage=OverviewPage;
+            launchToast.reset(id,running);
             editGlobal=false;reportState=0;gate.reset();refresh=true;
             state=State();toastDue=NoPluginToast;lastGuideFlags=0xFFFFFFFF;menuDispatchAttempts=0;
         }
         if(jobFinished()) {
             ObDereferenceObject(uiThread);uiThread=0;
             if(job.kind==MenuJob)note("native_menu_completed",job.result);
+            if(job.kind==ToastJob && job.toast==TitleLoadedToast && session.accepts(job.title,jobEpoch)) {
+                if(job.result==ERROR_SUCCESS){launchToast.submitted();note("title_launch_toast_requested",job.title);}
+                else note("title_launch_toast_failed",job.result);
+            }
             if(job.result!=ERROR_SUCCESS)note("native_ui_cancelled_or_failed",job.result);
             else if(job.kind==ToastJob)note("native_toast_requested",job.toast);
             else if(session.accepts(job.title,jobEpoch) && job.action!=NoAction) {
@@ -453,9 +458,18 @@ static DWORD workerBody() {
                     if(menuDispatchAttempts++==0){menuPending=true;menuAt=now;}
                     else menuDispatchAttempts=0;
                 }
+            } else if(launchToast.pending()) {
+                // Do not queue launch notifications over the Guide or a system modal.
+                if(!cfg.notifications || !cfg.startupNotification || !queueNotify) {
+                    launchToast.suppress();startupDue=false;
+                    note("title_launch_toast_suppressed",id);
+                } else if(launchToast.ready(cfg.notifications,cfg.startupNotification,(guideFlags&2)!=0)) {
+                    launchToast.attempted();startupDue=false;
+                    if(!dispatch(ToastJob,id,cfg,TitleLoadedToast))note("title_launch_toast_dispatch_failed",id);
+                }
             } else if(startupDue) {
-                if(!cfg.startupNotification || !cfg.notifications)startupDue=false;
-                else if(dispatch(ToastJob,id,cfg,LoadedToast))startupDue=false;
+                if(!cfg.startupNotification || !cfg.notifications || !queueNotify)startupDue=false;
+                else if(!(guideFlags&2) && dispatch(ToastJob,id,cfg,LoadedToast))startupDue=false;
             } else if(toastDue!=NoPluginToast) {
                 if(!cfg.notifications)toastDue=NoPluginToast;
                 else if(dispatch(ToastJob,id,cfg,toastDue))toastDue=NoPluginToast;

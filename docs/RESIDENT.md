@@ -22,6 +22,15 @@ The UI thread rechecks process type, loader state and Title ID.
 Results from cancelled/killed threads or changed titles are discarded.
 
 The automatic loading toast distinguishes plugin loading from AA activation.
+Each stable, observed non-system title session requests the native Xbox notification
+"XenosBoost360 activated for this title.\nGame AA/FPS patches unavailable."
+It waits for the existing 1.5-second stable-title gate, defers while system UI is active,
+honors Notifications and StartupNotification, suppresses the redundant boot toast
+if the first eligible title is already running, and retries a failed dispatch at most once.
+A successful void XNotifyQueueUI call means queued/requested, not proven visible.
+The non-system Title ID heuristic excludes 0 and FFFE-prefixed system titles;
+homebrew with game-like IDs may also qualify. Polling cannot see every rapid relaunch.
+Real-console delivery, positioning and coexistence with GodStix remain unverified.
 Game AA always reports Disabled or Unsupported because there is no renderer.
 An "AA active" toast can only be selected after a renderer confirms applied work in the shared state model.
 

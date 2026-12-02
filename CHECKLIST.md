@@ -86,6 +86,12 @@ It now also tracks Forza Horizon as the user's main visual reference, the other 
 
 All console-facing behavior above is compiled but not hardware-validated.
 
+## Additional launch notification (outside the original 44 tasks)
+
+- [x] Source: request one English native toast per observed non-system title session, respecting notification preferences and avoiding a duplicate boot toast.
+- [ ] Compile and run the updated launch policy tests and native XEX build.
+- [ ] On console, verify visible native toast on each game entry and same-title relaunch, no repetition while playing, no overlap with Guide, and coexistence with GodStix.
+
 ## Future features — implementation checklist
 
 Added after the v1.0 public development release (2026-12-02). These are **uncompleted subtasks**, not extra items in the original 44-task metric. The proposed module names below are design suggestions, not existing source files. Use the installed, legally obtained XDK and existing project research; verify APIs and resource semantics before selecting an implementation. No universal hook, address, FPS gain or GPU support is assumed.
